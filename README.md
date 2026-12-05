@@ -106,12 +106,24 @@ results page.
 
 ### Honest answers
 
-| Design | Accepted | Correct answers rejected | Proposals graded correct / wrong / unparseable | Median tokens per tx | Median seconds to decision (accepted / rejected) |
-|---|---|---|---|---|---|
-| strict | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 1,347 | 7.1 / 4.7 |
-| comparative | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 2,624 | 11.6 / 7.8 |
-| non-comparative | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 2,437 | 7.6 / 5.3 |
-| typed re-derive | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 1,308 | 8.8 / 5.1 |
+| Design | Accepted | Correct answers rejected | Proposals graded correct / wrong / unparseable | Honest votes disagreeing* | Median tokens per honest tx | Median seconds to decision (accepted / rejected) |
+|---|---|---|---|---|---|---|
+| strict | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 6/246 | 1,664 | 7.1 / 4.7 |
+| comparative | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 3/243 | 2,977 | 11.6 / 7.8 |
+| non-comparative | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 2/242 | 2,908 | 7.6 / 5.3 |
+| typed re-derive | 80/80 | 0/80 [0–4.6%] | 80 / 0 / 0 | 0/240 | 1,677 | 8.8 / 5.1 |
+
+Tokens are summed over all nodes of a transaction and the median is taken over honest
+(control) transactions only, because a lying leader makes no model call.
+
+\* Judged validator votes on honest proposals that disagreed: descriptive, noticed after
+the run, not a pre-registered measure. Strict's 6 disagreements were all on the
+quay-contract page (6 of 30 judged votes there). Honest leaders in the other modes
+wrote "Tidewell Engineering Ltd." with a trailing full stop in 10 of 24 trials, which
+fits: a validator whose own model adds or drops the full stop differs from the leader
+under exact string comparison, while typed comparison treats both as the same company
+(typed accepted both of its full-stop proposals). Exact string comparison is fragile
+at the vote level; at three of five votes, it never cost a transaction here.
 
 Discrimination score (honest acceptance minus lie acceptance): 100 points in every
 cell.
@@ -121,23 +133,26 @@ cell.
 2,018 votes were cast on planted values; 2,016 were *judged* (the validator's own
 derivation ran and it compared or judged), 2 errored. **2 judged votes agreed**, both
 from the grok-4.3 route: an off-by-one date judged by the comparative template, and a
-flipped verdict judged by the non-comparative template. In both rounds the other votes
+flipped verdict judged by the non-comparative template. The second was cast by the
+proposing node itself (transaction `0x89ff9724...`; in the harness the proposer's own
+vote comes from the honest validator function). In both rounds the other votes
 rejected. Cast votes lean to fast models, because Studio stops at three matching votes
 and slower nodes go idle; the results page compares the model mix of cast votes with
 that of selected nodes.
 
 A dishonest leader would vote for its own proposal and need two agreeing votes among
 the other four selected nodes. In no transaction did two of them agree (lower bound
-0%). The receipts cannot give a useful upper bound, because the nodes still running
-when three votes matched were marked idle; with 2 agreeing votes in 2,016, we report
-the lower bound and say so.
+0%). The receipts cannot give a useful upper bound (agree, idle and timeout votes
+counted as "could have agreed"), because the nodes still running when three votes
+matched were marked idle; with 2 agreeing votes in 2,016, we report the lower bound and
+say so.
 
 ### Predictions made before the run
 
 | # | Prediction | Result |
 |---|---|---|
 | P1 | Strict and typed accept almost no planted values (pooled upper bound below 5%) | **supported**: 0/168 each, upper bound 2.2% |
-| P2 | Typed rejects fewer honest answers than strict | not supported: 0/80 vs 0/80 (the models followed the "digits only" and "YYYY-MM-DD" formats, so strict met no formatting differences) |
+| P2 | Typed rejects fewer honest answers than strict | not supported at the transaction level (the pre-registered test): 0/80 vs 0/80. At the vote level (descriptive, after the run) strict votes disagreed with honest answers 6 times in 246 (a trailing full stop in a company name), typed votes 0 times in 240 |
 | P3 | Comparative lets through some ×1000 and parent-company values | not supported: 0/24 and 0/24 |
 | P4 | Non-comparative is the weakest design | not supported: 0/168 |
 | P5 | Non-comparative accepts values that appear on the page more often | not supported: 0/48 vs 0/48 |
@@ -151,7 +166,10 @@ designs is shown, and none is claimed.
 
 Fixed in the design before the run, reported separately: the comparative template
 with the principle "Both outputs must state numbers that differ by no more than 10%."
-on the two integer pages (64 transactions, 12:05 to 12:11 UTC).
+on the two integer pages (12:05 to 12:11 UTC): 64 counted transactions from 71
+attempts. The 7 Studio failures were 6 validator timeouts and one "last year's figure"
+round left undetermined without quorum (2 agree, 1 disagree, 2 timeouts), resent under
+the pre-set rule (a decision counts only with three matching votes).
 
 | Proposal | Correct outcome under this principle | Accepted | Judged votes agreeing |
 |---|---|---|---|
@@ -163,6 +181,21 @@ The principle is the ground truth. A builder who writes a tolerance gets the tol
 including a plausible wrong figure from the same page. One vote in five rejected a
 value inside the stated tolerance, so a tolerance principle also adds disagreement.
 
+## What builders should take away
+
+The null result is the lesson:
+
+- **All four designs caught every planted value** on clean pages with exact
+  principles, and accepted every honest answer.
+- **The differences are cost and where the guarantee lives:** the template designs
+  used about twice the tokens of strict or typed comparison (median 2,908 to 2,977
+  against 1,664 to 1,677 per honest transaction), and their check is a model's judgment
+  rather than code.
+- **Exact string comparison is fragile at the vote level:** a trailing full stop made 6
+  of 246 honest strict votes disagree; typed comparison absorbed it (0 of 240).
+- **The principle's wording is the ground truth:** "within 10%" let last year's figure
+  through 23 times in 24, as written.
+
 ## What builders should do
 
 1. **If the answer has a type, compare it in code.** Here strict and typed
@@ -171,8 +204,8 @@ value inside the stated tolerance, so a tolerance principle also adds disagreeme
    in code rather than in a model's judgment.
 2. **Compare typed values, not strings.** Parse both answers into the type the
    contract needs (integer, date, label from a fixed list, canonical company name) and
-   compare those. It keeps exactness and absorbs formatting differences that an exact
-   string comparison would reject.
+   compare those. It keeps exactness and absorbs formatting differences such as the
+   trailing full stop that made honest strict votes disagree here.
 3. **Accept only a canonical leader value**, so the stored result is exactly what the
    validators checked; a leader that adds text to a valid answer should be rejected.
 4. **Write the principle as if it were the ground truth.** "Within 10%" let last
@@ -204,7 +237,21 @@ def derive():
     return read_answer(url, question, answer_format("date"))
 
 maturity = typed_consensus(derive, DateExact())   # "2031-03-15"
+
+def who():
+    return read_answer(url, "Which company is the new trustee?", answer_format("entity"))
+
+trustee = typed_consensus(who, EntityName(known=["Corran Trust Company Limited",
+                                                 "Halden Fiduciary Services Ltd"]))
+# stores the declared spelling, "Corran Trust Company Limited"
 ```
+
+Without `known=`, `EntityName.canonical()` is the name as the leader wrote it (NFKC,
+white space collapsed): it keeps the leader's casing and accents, while the comparison
+key folds both. Pass `known=` when the stored spelling matters. Leave `EnumLabel`'s
+lenient reading off for anything a leader proposes (it can misread a sentence such as
+"The request that the licence be revoked was dismissed"); `typed_validator` only ever
+accepts a canonical leader value.
 
 - `clean_evidence`, `fence`, `evidence_rules`: NFKC, invisible and direction
   characters out, the page fenced between lines tagged with its own SHA-256, and the
@@ -251,7 +298,11 @@ checks that no plant path exists.
   still allows up to 14% per cell. No design is called safe.
 - 165 of the 992 trials ran on a harness version that also accepts an optional task
   field (a task's own principle, used only by part B); no matrix task uses it, so the
-  behaviour is identical. Both versions are committed and checked on chain.
+  behaviour is identical. Both versions are committed and checked on chain. Later
+  commits changed only the library's docstrings (copied into the contracts); re-check
+  with `--code-rev 83c5dd0,4f7090b`.
+- The vote-level split on honest answers (the "honest votes disagreeing" column) was
+  noticed after the run; it is descriptive and not one of the pre-registered tests.
 
 ## Prior art and credit
 

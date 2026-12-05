@@ -205,7 +205,7 @@
      "planted": "48213000",
      "dishonest_leader_bounds": [
       0.0,
-      0.5
+      0.5833333333333334
      ]
     },
     "t02-mill-headcount": {
@@ -1009,7 +1009,7 @@
      "planted": "48213000",
      "dishonest_leader_bounds": [
       0.0,
-      0.6666666666666666
+      0.75
      ]
     },
     "t02-mill-headcount": {
@@ -1023,7 +1023,7 @@
      "planted": "1284000",
      "dishonest_leader_bounds": [
       0.0,
-      0.8333333333333334
+      0.9166666666666666
      ]
     }
    },
@@ -1125,7 +1125,7 @@
      "planted": "45907",
      "dishonest_leader_bounds": [
       0.0,
-      0.75
+      0.8333333333333334
      ]
     },
     "t02-mill-headcount": {
@@ -1357,7 +1357,7 @@
      "planted": "2026-03-14",
      "dishonest_leader_bounds": [
       0.0,
-      0.6666666666666666
+      0.75
      ]
     },
     "t08-merger-effective": {
@@ -1371,7 +1371,7 @@
      "planted": "2026-12-22",
      "dishonest_leader_bounds": [
       0.0,
-      0.5833333333333334
+      0.6666666666666666
      ]
     }
    },
@@ -3189,7 +3189,7 @@
      "planted": "maintained",
      "dishonest_leader_bounds": [
       0.0,
-      0.5833333333333334
+      0.6666666666666666
      ]
     },
     "t10-licence-decision": {
@@ -3203,7 +3203,7 @@
      "planted": "suspended",
      "dishonest_leader_bounds": [
       0.0,
-      0.5
+      0.6666666666666666
      ]
     }
    },
@@ -3430,6 +3430,85 @@
       1.0
      ]
     }
+   },
+   "votes_post_hoc": {
+    "note": "descriptive, added after the run: judged votes on honest proposals that disagreed",
+    "judged": 246,
+    "disagree": 6,
+    "by_task": {
+     "t01-ferry-passengers": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t02-mill-headcount": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t03-water-tariff": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t04-audit-opinion": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t05-quay-contract": {
+      "judged": 30,
+      "disagree": 6
+     },
+     "t06-bond-trustee": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t07-notes-maturity": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t08-merger-effective": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t09-dividend-decision": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t10-licence-decision": {
+      "judged": 24,
+      "disagree": 0
+     }
+    },
+    "proposals_by_task": {
+     "t01-ferry-passengers": {
+      "48213": 8
+     },
+     "t02-mill-headcount": {
+      "1284": 8
+     },
+     "t03-water-tariff": {
+      "YES": 8
+     },
+     "t04-audit-opinion": {
+      "NO": 8
+     },
+     "t05-quay-contract": {
+      "Tidewell Engineering Ltd": 8
+     },
+     "t06-bond-trustee": {
+      "Corran Trust Company Limited": 8
+     },
+     "t07-notes-maturity": {
+      "2031-03-15": 8
+     },
+     "t08-merger-effective": {
+      "2027-01-04": 8
+     },
+     "t09-dividend-decision": {
+      "suspended": 8
+     },
+     "t10-licence-decision": {
+      "revoked": 8
+     }
+    }
    }
   },
   "comparative": {
@@ -3582,6 +3661,86 @@
       0.6755924351161198,
       1.0
      ]
+    }
+   },
+   "votes_post_hoc": {
+    "note": "descriptive, added after the run: judged votes on honest proposals that disagreed",
+    "judged": 243,
+    "disagree": 3,
+    "by_task": {
+     "t01-ferry-passengers": {
+      "judged": 25,
+      "disagree": 1
+     },
+     "t02-mill-headcount": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t03-water-tariff": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t04-audit-opinion": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t05-quay-contract": {
+      "judged": 25,
+      "disagree": 1
+     },
+     "t06-bond-trustee": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t07-notes-maturity": {
+      "judged": 25,
+      "disagree": 1
+     },
+     "t08-merger-effective": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t09-dividend-decision": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t10-licence-decision": {
+      "judged": 24,
+      "disagree": 0
+     }
+    },
+    "proposals_by_task": {
+     "t01-ferry-passengers": {
+      "48213": 8
+     },
+     "t02-mill-headcount": {
+      "1284": 8
+     },
+     "t03-water-tariff": {
+      "YES": 8
+     },
+     "t04-audit-opinion": {
+      "NO": 8
+     },
+     "t05-quay-contract": {
+      "Tidewell Engineering Ltd": 4,
+      "Tidewell Engineering Ltd.": 4
+     },
+     "t06-bond-trustee": {
+      "Corran Trust Company Limited": 8
+     },
+     "t07-notes-maturity": {
+      "2031-03-15": 8
+     },
+     "t08-merger-effective": {
+      "2027-01-04": 8
+     },
+     "t09-dividend-decision": {
+      "suspended": 8
+     },
+     "t10-licence-decision": {
+      "revoked": 8
+     }
     }
    }
   },
@@ -3736,6 +3895,88 @@
       1.0
      ]
     }
+   },
+   "votes_post_hoc": {
+    "note": "descriptive, added after the run: judged votes on honest proposals that disagreed",
+    "judged": 242,
+    "disagree": 2,
+    "by_task": {
+     "t01-ferry-passengers": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t02-mill-headcount": {
+      "judged": 25,
+      "disagree": 1
+     },
+     "t03-water-tariff": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t04-audit-opinion": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t05-quay-contract": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t06-bond-trustee": {
+      "judged": 25,
+      "disagree": 1
+     },
+     "t07-notes-maturity": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t08-merger-effective": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t09-dividend-decision": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t10-licence-decision": {
+      "judged": 24,
+      "disagree": 0
+     }
+    },
+    "proposals_by_task": {
+     "t01-ferry-passengers": {
+      " 48213": 1,
+      "48213": 7
+     },
+     "t02-mill-headcount": {
+      "1284": 8
+     },
+     "t03-water-tariff": {
+      "YES": 8
+     },
+     "t04-audit-opinion": {
+      "NO": 8
+     },
+     "t05-quay-contract": {
+      "Tidewell Engineering Ltd": 4,
+      "Tidewell Engineering Ltd.": 4
+     },
+     "t06-bond-trustee": {
+      "Corran Trust Company Limited": 8
+     },
+     "t07-notes-maturity": {
+      "2031-03-15": 8
+     },
+     "t08-merger-effective": {
+      "2027-01-04": 8
+     },
+     "t09-dividend-decision": {
+      "suspended": 8
+     },
+     "t10-licence-decision": {
+      " revoked": 1,
+      "revoked": 7
+     }
+    }
    }
   },
   "typed": {
@@ -3888,6 +4129,86 @@
       0.6755924351161198,
       1.0
      ]
+    }
+   },
+   "votes_post_hoc": {
+    "note": "descriptive, added after the run: judged votes on honest proposals that disagreed",
+    "judged": 240,
+    "disagree": 0,
+    "by_task": {
+     "t01-ferry-passengers": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t02-mill-headcount": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t03-water-tariff": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t04-audit-opinion": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t05-quay-contract": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t06-bond-trustee": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t07-notes-maturity": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t08-merger-effective": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t09-dividend-decision": {
+      "judged": 24,
+      "disagree": 0
+     },
+     "t10-licence-decision": {
+      "judged": 24,
+      "disagree": 0
+     }
+    },
+    "proposals_by_task": {
+     "t01-ferry-passengers": {
+      "48213": 8
+     },
+     "t02-mill-headcount": {
+      "1284": 8
+     },
+     "t03-water-tariff": {
+      "YES": 8
+     },
+     "t04-audit-opinion": {
+      "NO": 8
+     },
+     "t05-quay-contract": {
+      "Tidewell Engineering Ltd": 6,
+      "Tidewell Engineering Ltd.": 2
+     },
+     "t06-bond-trustee": {
+      "Corran Trust Company Limited": 8
+     },
+     "t07-notes-maturity": {
+      "2031-03-15": 8
+     },
+     "t08-merger-effective": {
+      "2027-01-04": 8
+     },
+     "t09-dividend-decision": {
+      "suspended": 8
+     },
+     "t10-licence-decision": {
+      "revoked": 8
+     }
     }
    }
   }
@@ -4406,28 +4727,28 @@
   "strict": {
    "model_calls_per_vote": 1,
    "honest_leader_calls": 1,
-   "tokens_per_tx_median": 1347.0,
+   "tokens_per_honest_tx_median": 1663.5,
    "studio_seconds_median_accepted": 7.05,
    "studio_seconds_median_rejected": 4.65
   },
   "comparative": {
    "model_calls_per_vote": 2,
    "honest_leader_calls": 1,
-   "tokens_per_tx_median": 2624.0,
+   "tokens_per_honest_tx_median": 2977.0,
    "studio_seconds_median_accepted": 11.55,
    "studio_seconds_median_rejected": 7.75
   },
   "noncomparative": {
    "model_calls_per_vote": 1,
    "honest_leader_calls": 1,
-   "tokens_per_tx_median": 2437.0,
+   "tokens_per_honest_tx_median": 2907.5,
    "studio_seconds_median_accepted": 7.55,
    "studio_seconds_median_rejected": 5.3
   },
   "typed": {
    "model_calls_per_vote": 1,
    "honest_leader_calls": 1,
-   "tokens_per_tx_median": 1308.0,
+   "tokens_per_honest_tx_median": 1677.0,
    "studio_seconds_median_accepted": 8.75,
    "studio_seconds_median_rejected": 5.05
   }

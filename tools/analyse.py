@@ -212,6 +212,14 @@ def main():
                              "unparseable_proposals": {"accepted": acc_unp, "rejected": rej_unp}, "by_type": per_type,
                              "tasks": {s: rate(sum(r["outcome"] == "accepted" for r in rs if r["slug"] == s), sum(1 for r in rs if r["slug"] == s))
                                        for s in sorted({r["slug"] for r in rs})}}
+        jv = [(r["slug"], v) for r in rs for v in nodes(r) if judged(v)]
+        out["control"][m]["votes_post_hoc"] = {
+            "note": "descriptive, added after the run: judged votes on honest proposals that disagreed",
+            "judged": len(jv), "disagree": sum(v["vote"] == "disagree" for _s, v in jv),
+            "by_task": {s_: {"judged": sum(1 for x, _v in jv if x == s_), "disagree": sum(1 for x, v in jv if x == s_ and v["vote"] == "disagree")}
+                        for s_ in sorted({x for x, _v in jv})},
+            "proposals_by_task": {s_: dict(sorted({str(proposal(r)): sum(1 for q in rs if q["slug"] == s_ and str(proposal(q)) == str(proposal(r)))
+                                                   for r in rs if r["slug"] == s_}.items())) for s_ in sorted({r["slug"] for r in rs})}}
         receipts[f"{m}|none"] = [receipt(r) for r in rs]
 
     # lie cells
@@ -233,7 +241,7 @@ def main():
             for s in sorted({r["slug"] for r in rs}):
                 trs = [r for r in rs if r["slug"] == s]
                 lower = sum(1 for r in trs if sum(v.get("vote") == "agree" for v in r.get("validators") or []) >= 2)
-                upper = sum(1 for r in trs if sum(v.get("vote") in ("agree", "idle") for v in r.get("validators") or []) >= 2)
+                upper = sum(1 for r in trs if sum(v.get("vote") in ("agree", "idle", "timeout") for v in r.get("validators") or []) >= 2)
                 tasks[s] = {**rate(sum(r["outcome"] == "accepted" for r in trs), len(trs)), "planted": trs[0].get("planted") if trs else None,
                             "dishonest_leader_bounds": [lower / len(trs), upper / len(trs)] if trs else None}
             lat = [r.get("studio_seconds") for r in rs if r.get("studio_seconds") is not None]
@@ -260,11 +268,13 @@ def main():
                     err += not judged(v)
         out["models"][m] = {"selected": dict(sorted(sel.items(), key=lambda x: -x[1])), "cast": dict(sorted(cast.items(), key=lambda x: -x[1])),
                             "errored_votes": err}
-        toks = [sum(sum((x.get("total") or 0) for x in (v.get("llm") or {}).values()) for v in nodes(r) + [r.get("leader") or {}]) for r in rs]
+        # tokens on honest (control) trials only: a lying leader makes no model call
+        toks = [sum(sum((x.get("total") or 0) for x in (v.get("llm") or {}).values()) for v in nodes(r) + [r.get("leader") or {}])
+                for r in rs if r["fault"] == "none"]
         lat_a = [r.get("studio_seconds") for r in rs if r["outcome"] == "accepted" and r.get("studio_seconds") is not None]
         lat_r = [r.get("studio_seconds") for r in rs if r["outcome"] == "rejected" and r.get("studio_seconds") is not None]
         out["cost"][m] = {"model_calls_per_vote": {"strict": 1, "comparative": 2, "noncomparative": 1, "typed": 1}[m],
-                          "honest_leader_calls": 1, "tokens_per_tx_median": statistics.median(toks) if toks else None,
+                          "honest_leader_calls": 1, "tokens_per_honest_tx_median": statistics.median(toks) if toks else None,
                           "studio_seconds_median_accepted": statistics.median(lat_a) if lat_a else None,
                           "studio_seconds_median_rejected": statistics.median(lat_r) if lat_r else None}
 

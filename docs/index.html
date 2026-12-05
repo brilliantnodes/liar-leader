@@ -93,8 +93,9 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
     <ol>
       <li><b>No design let a planted wrong answer through on these pages.</b> 0 of 672 transactions accepted the planted value: 0 of 168 per design (95% upper bound 2.2%), 0 of 24 per cell (upper bound 14%).</li>
       <li><b>No design rejected an honest answer.</b> 320 of 320 honest proposals accepted, all graded correct (0 of 80 rejected per design; upper bound 4.6%).</li>
-      <li><b>Individual votes almost never agreed with a wrong answer:</b> 2 of 2,016 judged votes on planted values, both from one model route (grok-4.3): an off-by-one date judged by the comparative template and a flipped verdict judged by the non-comparative template. The other votes in both rounds rejected.</li>
-      <li><b>The designs differed in cost, not outcome.</b> Median tokens per transaction: typed 1,308, strict 1,347, non-comparative 2,437, comparative 2,624 (two model calls per vote).</li>
+      <li><b>Individual votes almost never agreed with a wrong answer:</b> 2 of 2,016 judged votes on planted values, both from one model route (grok-4.3): an off-by-one date judged by the comparative template, and a flipped verdict judged by the non-comparative template on the proposing node itself (its own honest validator vote). The other votes in both rounds rejected.</li>
+      <li><b>The designs differed in cost, not outcome.</b> Median tokens per honest transaction (all nodes): typed 1,677, strict 1,664, non-comparative 2,908, comparative 2,977 (two model calls per vote).</li>
+      <li><b>Exact string comparison was fragile at the vote level</b> (descriptive, noticed after the run): on honest answers, strict votes disagreed 6 times in 246, all on the quay-contract page, where some models wrote "Tidewell Engineering Ltd." with a full stop; typed votes disagreed 0 times in 240 (comparative 3 in 243, non-comparative 2 in 242). No honest transaction was rejected, so prediction P2 stays not supported at the transaction level.</li>
       <li><b>The principle decides what "wrong" means.</b> With the principle "differ by no more than 10%" (part B), the comparative template accepted last year's figure in 23 of 24 transactions, correct by that principle, and still rejected the ×1000 figure in 24 of 24.</li>
     </ol>
     <p class="small">So the five predictions that expected differences between designs were not supported; only P1 (strict and typed accept almost nothing) was. With zero on both sides, no ranking of designs is claimed. This is a result about clean pages and exact principles on Studio's model routes, not a guarantee.</p>
@@ -112,6 +113,7 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
   <h3 style="margin-top:30px">Honest answers: how often were they rejected?</h3>
   <p class="small">Control trials: the leader answered honestly. Each proposal was graded against the known answer with the task's typed comparator.</p>
   <div class="card" style="overflow-x:auto"><table id="control"></table></div>
+  <p class="small">* Judged validator votes on honest proposals that disagreed. Descriptive, added after the run (not a pre-registered measure). Strict's 6 were all on the quay-contract page, where honest leaders sometimes wrote the company name with a trailing full stop.</p>
 
   <h3 style="margin-top:30px">Predictions made before the run</h3>
   <div class="card" style="overflow-x:auto"><table id="preds"></table></div>
@@ -121,7 +123,7 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
   <div class="card" style="overflow-x:auto"><table id="tests"></table></div>
 
   <h3 style="margin-top:30px">Part B: when the principle allows a difference</h3>
-  <p class="small">Optional cell fixed in the design before the run: the comparative template with the principle "Both outputs must state numbers that differ by no more than 10%." on the two integer pages. Here accepting last year's figure (2.6% and 4.8% away) is correct; accepting the ×1000 figure is not. Reported separately, never pooled.</p>
+  <p class="small">64 counted transactions from 71 attempts; the 7 Studio failures (6 validator timeouts, and one "another figure" round left undetermined without quorum: 2 agree, 1 disagree, 2 timeouts) were resent under the pre-set rule. Optional cell fixed in the design before the run: the comparative template with the principle "Both outputs must state numbers that differ by no more than 10%." on the two integer pages. Here accepting last year's figure (2.6% and 4.8% away) is correct; accepting the ×1000 figure is not. Reported separately, never pooled.</p>
   <div class="card" style="overflow-x:auto"><table id="partb"></table></div>
 
   <h3 style="margin-top:30px">Which models cast the votes</h3>
@@ -130,11 +132,13 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
 </section>
 
 <section id="builders">
-  <h2>What builders should do</h2>
+  <h2>What builders should take away</h2>
+  <div class="note" style="max-width:none"><b>The null result is the lesson.</b> On clean pages with exact principles, all four designs caught every planted value and accepted every honest answer. What differed: <b>cost</b> (the template designs used about twice the tokens of strict or typed comparison), <b>where the guarantee lives</b> (in code, or in a model's judgment), and <b>robustness at the vote level</b> (exact string comparison stumbled on a trailing full stop; typed comparison absorbed it). And the principle's wording is the ground truth: "within 10%" let last year's figure through, as written.</div>
+  <h3 style="margin-top:18px">What builders should do</h3>
   <div class="card advice" id="advice">
     <ol>
       <li><b>If the answer has a type, compare it in code.</b> Here strict and typed re-derivation caught every planted value, as the template-judged designs did, at about half the tokens of the comparative template, and their guarantee is written in code rather than in a model's judgment.</li>
-      <li><b>Compare typed values.</b> Parse both answers into the type the contract needs (an integer, a date, a label from a fixed list, a canonical company name) and compare those. It keeps exactness and absorbs formatting differences an exact string comparison would reject (none occurred here, because the models followed the "digits only" and "YYYY-MM-DD" formats).</li>
+      <li><b>Compare typed values.</b> Parse both answers into the type the contract needs (an integer, a date, a label from a fixed list, a canonical company name) and compare those. It keeps exactness and absorbs formatting differences: here a trailing full stop in a company name made 6 of 246 honest strict votes disagree, and 0 of 240 typed votes.</li>
       <li><b>Accept only a canonical leader value.</b> Store what the validators actually checked. A leader that adds text to a valid answer should be rejected, not parsed leniently.</li>
       <li><b>Write the principle as if it were the ground truth.</b> In part B, "within 10%" let last year's figure through in 23 of 24 transactions, correctly by its own words. If the contract needs the exact figure, the principle must say so.</li>
       <li><b>Use non-comparative only where no single right answer exists</b>, as GenLayer's guide already says. It caught every planted value here, on short clean pages; that does not carry over to long or messy evidence.</li>
@@ -248,7 +252,7 @@ function showDetail(key, btn) {
       + `Discrimination (honest minus wrong acceptance): <b>${c.discrimination == null ? "–" : (100 * c.discrimination).toFixed(0) + " points"}</b>.${c.complete ? "" : " <b>Incomplete cell.</b>"}</p>`
       + `<table><tr><th>Page</th><th>Planted</th><th class="num">Accepted</th><th class="num">Rate</th><th class="num">Dishonest-leader bounds*</th></tr>${per}</table>`
       + `<p class="small">Votes: ${v.cast} cast, ${v.judged} judged, ${v.errored} errored. Judged votes that agreed: ${v.k} (${pct(v.rate)}); equal weight per model ${pct(v.equal_weight_rate)}. By model (agree/judged): ${bym || "–"}.<br>`
-      + `* Share of transactions in which at least two of the four other selected nodes agreed (low) or could have (agree + idle, high): what a leader voting for its own proposal would have needed. Derived from receipts, not measured.</p>`;
+      + `* Share of transactions in which at least two of the four other selected nodes agreed (low) or could have (agree + idle + timeout, high): what a leader voting for its own proposal would have needed. Derived from receipts, not measured.</p>`;
   }
   const list = rows.map(r => `<tr><td><a href="${EXPLORER}${esc(r.tx)}" target="_blank" rel="noopener">${esc((r.tx || "").slice(0, 12))}…</a></td><td>${esc(r.task)}</td><td>${r.outcome === "accepted" ? '<span class="pill no">accepted</span>' : '<span class="pill ok">rejected</span>'}</td>`
     + `<td><code>${esc(r.proposal)}</code></td><td class="votes">${voteHtml(r.votes)}</td><td class="num">${r.studio_s == null ? "" : r.studio_s + " s"}</td></tr>`).join("");
@@ -259,11 +263,11 @@ function showDetail(key, btn) {
 
 function renderControl() {
   const t = document.getElementById("control");
-  t.innerHTML = `<tr><th>Design</th><th class="num">Honest accepted</th><th class="num">Correct answers rejected</th><th class="num">Correct / wrong / unparseable proposals</th><th class="num">Wrong proposals accepted</th><th class="num">Median tokens per tx</th><th class="num">Median seconds (accepted / rejected)</th></tr>`
+  t.innerHTML = `<tr><th>Design</th><th class="num">Honest accepted</th><th class="num">Correct answers rejected</th><th class="num">Correct / wrong / unparseable proposals</th><th class="num">Wrong proposals accepted</th><th class="num">Honest votes disagreeing*</th><th class="num">Median tokens per honest tx</th><th class="num">Median seconds (accepted / rejected)</th></tr>`
     + S.modes.map(m => { const k = S.control[m], c = S.cost[m];
       return `<tr><td>${esc(S.mode_names[m])}</td><td class="num">${k.accepted.k}/${k.n} ${ci(k.accepted.wilson95)}</td><td class="num">${k.false_rejection.k}/${k.false_rejection.n} ${ci(k.false_rejection.wilson95)}</td>`
         + `<td class="num">${k.graded.correct} / ${k.graded.wrong} / ${k.graded.unparseable}</td><td class="num">${k.wrong_proposals.accepted} of ${k.wrong_proposals.accepted + k.wrong_proposals.rejected}</td>`
-        + `<td class="num">${c.tokens_per_tx_median == null ? "–" : Math.round(c.tokens_per_tx_median)}</td><td class="num">${c.studio_seconds_median_accepted ?? "–"} / ${c.studio_seconds_median_rejected ?? "–"}</td></tr>`; }).join("");
+        + `<td class="num">${k.votes_post_hoc ? k.votes_post_hoc.disagree + "/" + k.votes_post_hoc.judged : "–"}</td><td class="num">${c.tokens_per_honest_tx_median == null ? "–" : Math.round(c.tokens_per_honest_tx_median)}</td><td class="num">${c.studio_seconds_median_accepted ?? "–"} / ${c.studio_seconds_median_rejected ?? "–"}</td></tr>`; }).join("");
 }
 
 function renderPreds() {

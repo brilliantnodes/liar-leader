@@ -17,3 +17,4 @@ Blockers: none. Pages must be published before the full run (DESIGN.md section 1
 - 2026-12-05 12:11 part B complete (tolerance principle): nearfig accepted 23/24 (correct by that principle), x1000 0/24.
 - 2026-12-05 12:30 analysis, results page and README written; chain re-check (tools/verify.py) running with back-off on Studio's request limit.
 - 2026-12-05 12:24 chain re-check: run A 992/992 transactions and 188/188 contracts match (two committed harness versions); part B 64/64 and 8/8. Done; ready for the coordinator's review and submission.
+- 2026-12-05 12:57 final audit fixes: vote-level honest dissent (strict 6/246 on t05, typed 0/240; descriptive), honest-only token medians, part B attempts and failures, takeaway section, proposer vote noted, timeout counted in the upper bound, EntityName canonical form and lenient caution documented (docstrings only). 692 tests; mutation 75/75, 30/30, 11/11.

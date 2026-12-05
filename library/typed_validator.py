@@ -37,7 +37,11 @@
 #               spelling of legal forms (Limited/Ltd, ...). Any other differing
 #               word makes a different entity (Holdings is not Engineering).
 #               Look-alike letters from other scripts are different letters, so
-#               they can never make two different names agree.
+#               they can never make two different names agree. Without a known
+#               list, canonical() is the name as written (NFKC, white space
+#               collapsed): it keeps the writer's casing and accents, while the
+#               comparison key folds both. Pass known=[...] to store one declared
+#               spelling instead.
 #
 # ---- BEGIN typed_validator ----
 import hashlib
@@ -283,7 +287,11 @@ NEGATIONS = ("not", "no", "non", "never", "neither", "nor", "without", "cannot",
 class EnumLabel(Comparator):
     """One of a fixed set of labels. A value that is exactly a label or alias (case and surrounding
     punctuation aside) maps to it. With lenient=True, a value may also name exactly one label (as
-    whole words) if it holds no negation word."""
+    whole words) if it holds no negation word.
+
+    Caution: the lenient reading can misread a sentence ("The request that the licence be revoked
+    was dismissed" reads as "revoked"). Use it, if at all, only for a validator's own model answer;
+    typed_validator never applies it to the leader's value, which must be canonical."""
     kind = "label"
 
     def __init__(self, labels, aliases=None, lenient: bool = False):
@@ -410,9 +418,11 @@ LEGAL_FORMS = (
 
 
 class EntityName(Comparator):
-    """A company (or other entity) name. Key: lower case, punctuation out, '&' read as 'and',
-    a leading 'the' dropped, legal forms spelt one way. Every other word must match.
-    With `known`, the name must also be one of the declared names."""
+    """A company (or other entity) name. Key: lower case, accents and punctuation out, '&' read as
+    'and', a leading 'the' dropped, legal forms spelt one way. Every other word must match.
+    With `known`, the name must also be one of the declared names, and canonical() returns the
+    declared spelling. Without it, canonical() returns the name as written (NFKC, white space
+    collapsed), keeping its casing and accents."""
     kind = "entity"
 
     def __init__(self, known=None):
