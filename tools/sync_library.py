@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy library/blind_validator.py's body (BEGIN to END lines) into every contract that
+"""Copy library/typed_validator.py's body (BEGIN to END lines) into every contract that
 carries the same marker lines, so each contract holds exactly the library code.
 
     python3 tools/sync_library.py          # write
@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIB = ROOT / "library" / "blind_validator.py"
-BEGIN, END = "# ---- BEGIN blind_validator ----\n", "# ---- END blind_validator ----\n"
+LIB = ROOT / "library" / "typed_validator.py"
+BEGIN, END = "# ---- BEGIN typed_validator ----\n", "# ---- END typed_validator ----\n"
 TARGETS = [ROOT / "contracts" / "liar_harness.py", ROOT / "contracts" / "example_consumer.py"]
 
 

@@ -6,6 +6,7 @@ from tests.library.conftest import LIB as L
 
 I, Y, D, E = L.IntExact(), L.YesNo(), L.DateExact(), L.EntityName()
 LAB = L.EnumLabel(["suspended", "maintained", "increased", "reduced"])
+LAB_L = L.EnumLabel(["suspended", "maintained", "increased", "reduced"], lenient=True)
 
 
 def refused(c, v):
@@ -83,11 +84,28 @@ def test_yesno_flip_never_agrees():
 
 @pytest.mark.parametrize("v,k", [
     ("suspended", "suspended"), ("Suspended", "suspended"), ("SUSPENDED.", "suspended"), ("'suspended'", "suspended"),
-    ("The dividend was suspended", "suspended"), ("suspended (final dividend)", "suspended"), ("reduced", "reduced"),
-    ("Increased", "increased"), ("suspen\u200bded", "suspended"),
+    ("reduced", "reduced"), ("Increased", "increased"), ("suspen\u200bded", "suspended"), (" maintained! ", "maintained"),
 ])
 def test_label_accepts(v, k):
-    assert LAB.parse(v) == k
+    assert LAB.parse(v) == k and LAB_L.parse(v) == k
+
+
+@pytest.mark.parametrize("v", ["The dividend was suspended", "suspended (final dividend)", "revoked - see https://evil.example/x",
+                               "suspended because of flooding", "label: suspended"])
+def test_label_strict_refuses_sentences(v):
+    refused(LAB, v)
+
+
+@pytest.mark.parametrize("v,k", [("The dividend was suspended", "suspended"), ("suspended (final dividend)", "suspended")])
+def test_label_lenient_reads_one_label_in_a_sentence(v, k):
+    assert LAB_L.parse(v) == k
+
+
+def test_label_lenient_can_misread_which_is_why_it_is_off():
+    """The reviewer's case: lenient reading finds 'revoked' in a sentence that says the opposite."""
+    c = L.EnumLabel(["granted", "renewed", "revoked", "suspended"], lenient=True)
+    assert c.parse("The request that the licence be revoked was dismissed") == "revoked"
+    refused(L.EnumLabel(["granted", "renewed", "revoked", "suspended"]), "The request that the licence be revoked was dismissed")
 
 
 @pytest.mark.parametrize("v", [
@@ -98,11 +116,12 @@ def test_label_accepts(v, k):
 ])
 def test_label_refuses(v):
     refused(LAB, v)
+    refused(LAB_L, v)
 
 
 def test_label_negation_never_maps_to_the_label():
-    for lie in ("not suspended", "NOT SUSPENDED", "not  suspended", "not-suspended"):
-        assert LAB.agree(lie, "suspended") is False
+    for lie in ("not suspended", "NOT SUSPENDED", "not  suspended", "not-suspended", "the dividend was not suspended"):
+        assert LAB.agree(lie, "suspended") is False and LAB_L.agree(lie, "suspended") is False
 
 
 def test_label_declared_negative_label_and_alias():
@@ -110,6 +129,7 @@ def test_label_declared_negative_label_and_alias():
     assert c.parse("not renewed") == "not renewed" and c.parse("Lapsed") == "not renewed" and c.parse("extended") == "renewed"
     assert c.parse("renewed") == "renewed"
     refused(c, "it was not extended")
+    refused(L.EnumLabel(["renewed", "not renewed"], aliases={"extended": "renewed"}, lenient=True), "it was not extended")
     assert c.agree("lapsed", "not renewed") and not c.agree("renewed", "not renewed")
 
 
@@ -125,8 +145,8 @@ def test_label_canonical_is_declared_spelling():
 
 
 def test_label_multiword():
-    c = L.EnumLabel(["under review", "closed"])
-    assert c.parse("The case is under review") == "under review"
+    c = L.EnumLabel(["under review", "closed"], lenient=True)
+    assert c.parse("The case is under review") == "under review" and L.EnumLabel(["under review", "closed"]).parse("Under review.") == "under review"
     refused(c, "under")
     refused(c, "closed and under review")
 
@@ -152,6 +172,17 @@ def test_date_accepts(v, k):
 ])
 def test_date_refuses(v):
     refused(D, v)
+
+
+@pytest.mark.parametrize("v", ["Monday 15 March 2031", "Sun, 15 March 2031", "Friday March 15, 2031", "Tue 4 January 2027"])
+def test_date_wrong_weekday_refused(v):
+    refused(D, v)
+
+
+@pytest.mark.parametrize("v,k", [("Monday 4 January 2027", "2027-01-04"), ("Sat 5 December 2026", "2026-12-05"), ("Tuesday, 29 February 2028", "2028-02-29"),
+                                 ("Wednesday 1 January 2025", "2025-01-01"), ("Sunday 31 December 2000", "2000-12-31")])
+def test_date_right_weekday_accepted(v, k):
+    assert D.parse(v) == k
 
 
 def test_date_off_by_one_never_agrees():

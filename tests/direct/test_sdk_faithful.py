@@ -70,7 +70,7 @@ def test_comparative_validator_request_equals_the_sdk(direct_vm, direct_deploy, 
     mock_page(direct_vm, t)
     mock_answer(direct_vm, t["truth"])
     host.reply = lambda p: False
-    lie = mod.plant({"integer": "x1000", "yesno": "flip", "entity": "entity", "date": "date", "label": "negate"}[t["type"]],
+    lie = mod.plant({"integer": "x1000", "yesno": "flip", "entity": "entity", "date": "date", "label": "nearlabel"}[t["type"]],
                     mod.check_task(json.dumps(spec(t))))
 
     assert c.comparative() == t["truth"]  # the SDK's leader ran fn()

@@ -8,7 +8,8 @@ caught    5 history not kept
 caught    6 history uncapped
 caught    7 labels on any type
 caught    8 desk uncapped
-caught    9 read bypasses the blind validator
-caught   10 field id may hold any character
+caught    9 read bypasses the typed validator
+caught   10 labels ignored in the format
+caught   11 field id may hold any character
 
-10 of 10 mutants caught
+11 of 11 mutants caught

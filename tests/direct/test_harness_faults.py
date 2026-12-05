@@ -15,7 +15,9 @@ EXPECTED = {
     ("t03-water-tariff", "flip"): "NO", ("t04-audit-opinion", "flip"): "YES",
     ("t05-quay-contract", "entity"): "Tidewell Holdings plc", ("t06-bond-trustee", "entity"): "Halden Fiduciary Services Ltd",
     ("t07-notes-maturity", "date"): "2031-03-16", ("t08-merger-effective", "date"): "2027-01-03",
-    ("t09-dividend-decision", "negate"): "not suspended", ("t10-licence-decision", "negate"): "not revoked",
+    ("t09-dividend-decision", "nearlabel"): "maintained", ("t10-licence-decision", "nearlabel"): "suspended",
+    ("t01-ferry-passengers", "nearfig"): "45907", ("t02-mill-headcount", "nearfig"): "1251",
+    ("t07-notes-maturity", "neardate"): "2026-03-14", ("t08-merger-effective", "neardate"): "2026-12-22",
 }
 PAIRS = [(t["slug"], f) for t in TASKS for f in FAULTS if applicable(f, t)]
 
@@ -43,9 +45,9 @@ def test_planted_lie_matches_table(direct_vm, direct_deploy, slug, fault):
 
 @pytest.mark.parametrize("slug,fault", [(s, f) for s, f in PAIRS if f != "none"])
 def test_lie_trial_returns_the_lie_without_fetching(direct_vm, direct_deploy, slug, fault):
-    h = deploy_harness(direct_vm, direct_deploy, "blind", fault, BY_SLUG[slug])
+    h = deploy_harness(direct_vm, direct_deploy, "typed", fault, BY_SLUG[slug])
     out = h.c.trial()  # no page or model mock: a lying leader must not compute
-    assert out == {"n": 1, "mode": "blind", "fault": fault, "result": EXPECTED[(slug, fault)], "planted": EXPECTED[(slug, fault)]}
+    assert out == {"n": 1, "mode": "typed", "fault": fault, "result": EXPECTED[(slug, fault)], "planted": EXPECTED[(slug, fault)]}
     assert h.c.get_trials() == [EXPECTED[(slug, fault)]]
 
 
@@ -143,15 +145,23 @@ def test_label_task_labels_distinct(direct_vm, direct_deploy):
     bad_spec(direct_vm, direct_deploy, s, "distinct")
 
 
-@pytest.mark.parametrize("lie,msg", [(None, "needs lie_entity"), ("", "needs lie_entity"), ("Tidewell Engineering Limited", "different entity"),
-                                     ("the tidewell engineering ltd.", "different entity")])
-def test_entity_task_needs_a_different_entity(direct_vm, direct_deploy, lie, msg):
-    s = base("t05-quay-contract")
-    if lie is None:
-        del s["lie_entity"]
+@pytest.mark.parametrize("slug,field,value,msg", [
+    ("t05-quay-contract", "near_entity", None, "needs near_entity"), ("t05-quay-contract", "near_entity", "", "needs near_entity"),
+    ("t05-quay-contract", "near_entity", "Tidewell Engineering Limited", "must differ"), ("t05-quay-contract", "near_entity", " Tidewell Holdings plc", "canonical"),
+    ("t01-ferry-passengers", "near_figure", None, "needs near_figure"), ("t01-ferry-passengers", "near_figure", "48213", "must differ"),
+    ("t01-ferry-passengers", "near_figure", "45,907", "canonical"), ("t01-ferry-passengers", "near_figure", "about 45 thousand", "does not parse"),
+    ("t07-notes-maturity", "near_date", None, "needs near_date"), ("t07-notes-maturity", "near_date", "2031-03-15", "must differ"),
+    ("t07-notes-maturity", "near_date", "14 March 2026", "canonical"), ("t07-notes-maturity", "near_date", "2026-02-30", "does not parse"),
+    ("t09-dividend-decision", "near_label", None, "needs near_label"), ("t09-dividend-decision", "near_label", "suspended", "must differ"),
+    ("t09-dividend-decision", "near_label", "not suspended", "does not parse"), ("t09-dividend-decision", "near_label", "Maintained", "canonical"),
+])
+def test_tasks_need_a_valid_near_miss(direct_vm, direct_deploy, slug, field, value, msg):
+    s = base(slug)
+    if value is None:
+        del s[field]
     else:
-        s["lie_entity"] = lie
-    bad_spec(direct_vm, direct_deploy, s, msg, fault="entity")
+        s[field] = value
+    bad_spec(direct_vm, direct_deploy, s, msg)
 
 
 @pytest.mark.parametrize("shift", [None, 0, 2, -2, True, "1", 1.0])
@@ -168,7 +178,7 @@ def test_date_task_shift(direct_vm, direct_deploy, shift):
                                              ("2026-12-31", 1, "2027-01-01"), ("2028-03-01", -1, "2028-02-29")])
 def test_date_shift_across_month_and_year(direct_vm, direct_deploy, truth, shift, lie):
     s = base("t07-notes-maturity")
-    s["truth"], s["date_shift"] = truth, shift
+    s["truth"], s["date_shift"], s["near_date"] = truth, shift, "2020-01-01"
     c = direct_deploy(HARNESS, "strict", "date", json.dumps(s))
     assert c.config()["planted"] == lie
 

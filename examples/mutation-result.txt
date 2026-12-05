@@ -1,4 +1,4 @@
-Mutation check of library/blind_validator.py against tests/library/ (tools/mutate.py --target library)
+Mutation check of library/typed_validator.py against tests/library/ (tools/mutate.py --target library)
 
 caught    1 NFKC not applied
 caught    2 zero-width and bidi kept
@@ -40,55 +40,76 @@ caught   37 date: leap year every 4
 caught   38 date: 30-day months wrong
 caught   39 date: year window off
 caught   40 date: day-month order swapped
-caught   41 date: weekday not skipped
-caught   42 date: two-digit year accepted
-caught   43 date: month prefix of 2 letters
-caught   44 date: day 0 accepted
-caught   45 date: ordinal suffix not stripped
-caught   46 entity: legal forms not normalised
-caught   47 entity: legal form dropped
-caught   48 entity: '&' not read as 'and'
-caught   49 entity: leading 'the' kept
-caught   50 entity: accents kept
-caught   51 entity: only first word compared
-caught   52 entity: known list ignored
-caught   53 entity: empty name accepted
-caught   54 entity: known duplicates allowed
-caught   55 validator trusts the leader
-caught   56 validator skips the Return check
-caught   57 validator agrees when its own derivation fails
-caught   58 validator looks at the leader first
-caught   59 validator accepts an unparseable leader
-caught   60 leader returns raw text
-caught   61 agree true on refusal
+caught   41 date: weekday not checked
+caught   42 date: weekday off by one
+caught   43 date: weekday table wrong for March
+caught   44 label: lenient by default
+caught   45 label: strict mode reads sentences
+caught   46 validator accepts a non-canonical leader
+caught   47 validator accepts a non-string leader
+caught   48 prompt drops the fence
+caught   49 prompt drops the data rule
+caught   50 read_answer keeps no tag
+caught   51 entity format changed
+caught   52 date: weekday not skipped
+caught   53 date: two-digit year accepted
+caught   54 date: month prefix of 2 letters
+caught   55 date: day 0 accepted
+caught   56 date: ordinal suffix not stripped
+caught   57 entity: legal forms not normalised
+caught   58 entity: legal form dropped
+caught   59 entity: '&' not read as 'and'
+caught   60 entity: leading 'the' kept
+caught   61 entity: accents kept
+caught   62 entity: only first word compared
+caught   63 entity: known list ignored
+caught   64 entity: empty name accepted
+caught   65 entity: known duplicates allowed
+caught   66 validator trusts the leader
+caught   67 validator skips the Return check
+caught   68 validator agrees when its own derivation errs
+caught   69 validator agrees when its own answer is refused
+caught   70 validator looks at the leader first
+caught   71 validator accepts an unparseable leader
+caught   72 validator reports nothing
+caught   73 leader returns raw text
+caught   74 agree true on refusal
 
-61 of 61 mutants caught
+74 of 74 mutants caught
 
 Mutation check of contracts/liar_harness.py against tests/direct/test_harness_faults.py tests/direct/test_harness_modes.py tests/direct/test_sdk_faithful.py (tools/mutate.py --target harness)
 
 caught    1 flip plants the truth
 caught    2 x1000 plants x100
-caught    3 negate plants the label
-caught    4 date ignores the shift sign
-caught    5 fault may not fit the type
-caught    6 lie entity may equal the truth
-caught    7 truth need not be canonical
-caught    8 http URLs allowed
-caught    9 strict validator trusts the leader
-caught   10 strict validator agrees on its own failure
-caught   11 comparative skips the template
-caught   12 comparative swaps the answers
-caught   13 comparative accepts a non-bool verdict
-caught   14 comparative principle changed
-caught   15 noncomparative validator gets the leader's input
-caught   16 noncomparative template name changed
-caught   17 noncomparative criteria loosened
-caught   18 blind leader returns raw text
-caught   19 page not fenced
-caught   20 lying leader computes
-caught   21 trials not capped
+caught    3 nearlabel plants the truth
+caught    4 nearfig plants x10
+caught    5 neardate plants the truth
+caught    6 near-miss may equal the truth
+caught    7 typed leader not canonical in reason line ignored
+caught    8 comparative judge verdict misreported
+caught    9 noncomparative input keeps no tag
+caught   10 date ignores the shift sign
+caught   11 fault may not fit the type
+caught   12 truth need not be canonical
+caught   13 http URLs allowed
+caught   14 strict validator trusts the leader
+caught   15 strict validator agrees on its own failure
+caught   16 comparative skips the template
+caught   17 comparative swaps the answers
+caught   18 comparative accepts a non-bool verdict
+caught   19 noncomparative accepts a non-bool verdict
+caught   20 noncomparative agrees on a template error
+caught   21 comparative principle changed
+caught   22 noncomparative validator gets the leader's input
+caught   23 noncomparative template name changed
+caught   24 noncomparative criteria loosened
+caught   25 blind leader returns raw text
+caught   26 derivation not from the library prompt
+caught   27 noncomparative input not fenced
+caught   28 lying leader computes
+caught   29 trials not capped
 
-21 of 21 mutants caught
+29 of 29 mutants caught
 
 Mutation check of contracts/example_consumer.py against tests/direct/test_consumer.py (tools/mutate.py --target consumer)
 
@@ -100,8 +121,9 @@ caught    5 history not kept
 caught    6 history uncapped
 caught    7 labels on any type
 caught    8 desk uncapped
-caught    9 read bypasses the blind validator
-caught   10 field id may hold any character
+caught    9 read bypasses the typed validator
+caught   10 labels ignored in the format
+caught   11 field id may hold any character
 
-10 of 10 mutants caught
+11 of 11 mutants caught
 

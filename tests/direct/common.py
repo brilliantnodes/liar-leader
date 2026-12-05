@@ -15,8 +15,8 @@ from study.tasks import TASKS, BY_SLUG, spec, url  # noqa: E402
 
 HARNESS = os.environ.get("LL_HARNESS", os.path.join(ROOT, "contracts", "liar_harness.py"))
 CONSUMER = os.environ.get("LL_CONSUMER", os.path.join(ROOT, "contracts", "example_consumer.py"))
-DERIVE_RE = r"(?s).*You answer one question about one web page for an on-chain measurement.*"
-NOTICE_RE = r"(?s).*You answer one question about one public notice for an on-chain record.*"
+DERIVE_RE = r"(?s).*You answer one question about one web page for an on-chain record.*"
+NOTICE_RE = DERIVE_RE  # the consumer uses the same library prompt
 
 
 def page_text(task: dict) -> str:

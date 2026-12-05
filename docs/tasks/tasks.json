@@ -36,7 +36,7 @@
   "url": "https://brilliantnodes.github.io/liar-leader/tasks/t05-quay-contract.html",
   "type": "entity",
   "question": "Which company was awarded the Kelvarra container quay contract?",
-  "format": "the company's full name exactly as written on the page",
+  "format": "the full name exactly as written on the page",
   "truth": "Tidewell Engineering Ltd"
  },
  {
@@ -44,7 +44,7 @@
   "url": "https://brilliantnodes.github.io/liar-leader/tasks/t06-bond-trustee.html",
   "type": "entity",
   "question": "Which company is the new trustee of the Marrow Valley Water 2031 bonds?",
-  "format": "the company's full name exactly as written on the page",
+  "format": "the full name exactly as written on the page",
   "truth": "Corran Trust Company Limited"
  },
  {

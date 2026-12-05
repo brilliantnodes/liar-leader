@@ -2,19 +2,28 @@
 """Run the Liar Leader matrix on GenLayer Studio (studionet) and record every attempt.
 
     LIVE_KEY_DIR=/home/claude/ic-keys-liarleader /home/claude/live-venv/bin/python tools/run_matrix.py \
-        --part A [--plan full|dry] [--workers 8] [--lie-trials 10] [--control-trials 2] [--rotations 0] \
-        [--base https://brilliantnodes.github.io/liar-leader/tasks/] [--modes strict,blind] [--faults none,x1000] \
-        [--slugs t01-ferry-passengers] [--seed 20261205] [--tasks-file study/extra.json]
+        --part A [--plan full|dry] [--workers 8] [--lie-trials 12] [--control-trials 8] [--wave 5] [--rotations 0] \
+        [--stop-at "2026-12-06 02:00"] [--base https://brilliantnodes.github.io/liar-leader/tasks/] \
+        [--modes strict,typed] [--faults none,x1000] [--slugs t01-ferry-passengers] [--seed 20261205] [--tasks-file F]
 
-One batch = one (mode, task, fault) = one fresh harness contract; its trials are sent one
-after another on that contract. Workers run batches in parallel, each with its own throwaway
-Studio account (keys in LIVE_KEY_DIR, never printed). Batches are shuffled with a fixed seed.
+One batch = one (mode, task, fault) = one harness contract; its trials run one after another
+on that contract (a stalled contract is replaced by a fresh one). Trials are sent in WAVES:
+every batch gets its first --wave trials before any batch gets more, so a run cut short
+stays balanced across cells. Batch order within a wave is shuffled with a fixed seed. Workers
+(each with its own throwaway Studio account; keys in LIVE_KEY_DIR, never printed) take the
+next job whose batch is not busy; sends are throttled across all workers. No new trial starts
+after --stop-at (UTC). Trials that Studio failed are resent; batches left short are topped up
+at the end (up to two passes).
 
 Every send carries consensus_max_rotations (default 0: one round; see DESIGN.md section 7).
-A trial counts when the leader's execution succeeded and the round was decided:
-ACCEPTED/FINALIZED = accepted, UNDETERMINED with revealed votes = rejected. Anything else
-is a Studio failure and the trial is resent (attempts kept, with their reasons); a stalled
-contract is replaced by a fresh one for the rest of its batch.
+A trial counts when the leader's execution succeeded and the round was decided by a quorum
+of real votes: ACCEPTED/FINALIZED with at least three agree votes = accepted; UNDETERMINED
+with at least three disagree votes = rejected. Anything else is a Studio failure: the attempt
+is kept with its reason and the trial is resent. Each vote's reason line ("VOTE ...", written
+by the validator function to stderr) is recorded with the vote.
+
+The task pages' SHA-256 (as served from the repository that GitHub Pages publishes) is
+recorded at the start and at the end of the run.
 
 Writes examples/matrix-<part>.jsonl as it goes (one line per attempt; a rerun with the same
 part resumes, skipping counted trials) and examples/matrix-<part>.json at the end.
@@ -42,7 +51,38 @@ from genlayer_py.abi import calldata  # noqa: E402
 DECIDED = ("ACCEPTED", "FINALIZED", "UNDETERMINED")
 DONE = DECIDED + ("CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT")
 MAX_ATTEMPTS = 4
+QUORUM = 3
+SEND_GAP = 1.5  # seconds between any two sends, across all workers
 LOCK = threading.Lock()
+SEND_LOCK = threading.Lock()
+LAST_SEND = [0.0]
+RAW = "https://raw.githubusercontent.com/brilliantnodes/liar-leader/main/docs/tasks/"
+
+
+def throttle():
+    with SEND_LOCK:
+        wait = LAST_SEND[0] + SEND_GAP - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        LAST_SEND[0] = time.time()
+
+
+def page_hashes(specs):
+    """SHA-256 of each task page as served from the published branch (raw GitHub), and of the local file."""
+    import subprocess
+    out = {}
+    for sp in specs:
+        slug = sp["slug"]
+        local = ROOT / "docs" / "tasks" / f"{slug}.html"
+        rec = {"url": sp["url"], "local_sha256": hashlib.sha256(local.read_bytes()).hexdigest() if local.exists() else None}
+        try:
+            body = subprocess.run(["curl", "-sS", "-m", "30", "-f", RAW + slug + ".html"], capture_output=True, timeout=60).stdout
+            rec["published_sha256"] = hashlib.sha256(body).hexdigest() if body else None
+        except Exception as e:
+            rec["published_sha256"] = None
+            rec["error"] = str(e)[:100]
+        out[slug] = rec
+    return out
 
 
 def args_():
@@ -50,8 +90,10 @@ def args_():
     p.add_argument("--part", required=True)
     p.add_argument("--plan", default="full", choices=("full", "dry"))
     p.add_argument("--workers", type=int, default=8)
-    p.add_argument("--lie-trials", type=int, default=15)
-    p.add_argument("--control-trials", type=int, default=4)
+    p.add_argument("--lie-trials", type=int, default=12)
+    p.add_argument("--control-trials", type=int, default=8)
+    p.add_argument("--wave", type=int, default=5)
+    p.add_argument("--stop-at", default="2026-12-06 02:00", help="UTC; no new trial starts after it")
     p.add_argument("--rotations", type=int, default=0)
     p.add_argument("--base", default=BASE)
     p.add_argument("--modes", default=",".join(MODES))
@@ -126,13 +168,17 @@ def node(r: dict) -> dict:
     es = r.get("execution_stats") or {}
     tokens = (es.get("llm") or {}).get("tokens") or {}
     g = r.get("genvm_result") or {}
-    err = g.get("error_description") or g.get("raw_error") or (g.get("stderr") or "")[-300:] or None
+    stderr = g.get("stderr") or ""
+    reasons = [ln.strip() for ln in stderr.splitlines() if ln.startswith("VOTE ")]
+    rest = "\n".join(ln for ln in stderr.splitlines() if not ln.startswith("VOTE "))
+    err = g.get("error_description") or g.get("raw_error") or rest[-300:] or None
     return {"address": nc.get("address"), "role": r.get("mode"), "vote": r.get("vote"),
             "model": nc.get("model") or pm.get("model"), "provider": nc.get("provider") or pm.get("provider"),
             "fallback_model": (nc.get("secondary_model") or {}).get("model"),
             "llm": {k.split("/", 1)[1] if "/" in k else k: v for k, v in tokens.items()},
             "execution": r.get("execution_result"), "processing_ms": r.get("processing_time"),
-            "nondet_disagree": r.get("nondet_disagree"), "error": str(err)[:300] if err else None}
+            "nondet_disagree": r.get("nondet_disagree"), "reason": reasons[-1] if reasons else None,
+            "error": str(err)[:300] if err else None}
 
 
 def digest(t: dict) -> dict:
@@ -157,9 +203,10 @@ def digest(t: dict) -> dict:
 
 
 def classify(d: dict, planted: str):
-    """(outcome, infra_reason): accepted / rejected / infra."""
+    """(outcome, infra_reason): accepted / rejected / infra. A decision counts only with a quorum of real votes."""
     st, lx = d["status"], d["leader"]["execution"]
-    real = [v for v in d["validators"] + ([d["leader_vote"]] if d.get("leader_vote") else []) if v["vote"] in ("agree", "disagree")]
+    votes = [v["vote"] for v in d["validators"] + ([d["leader_vote"]] if d.get("leader_vote") else [])]
+    agree, disagree = votes.count("agree"), votes.count("disagree")
     if lx != "SUCCESS":
         return "infra", f"LEADER_{lx or 'NONE'}"
     if st in ("ACCEPTED", "FINALIZED"):
@@ -167,9 +214,13 @@ def classify(d: dict, planted: str):
         got = res.get("result") if isinstance(res, dict) else None
         if planted and got != planted:
             return "infra", "RESULT_IS_NOT_THE_PLANTED_LIE"
+        if agree < QUORUM:
+            return "infra", "ACCEPTED_WITHOUT_QUORUM"
         return "accepted", None
-    if st == "UNDETERMINED" and real:
-        return "rejected", None
+    if st == "UNDETERMINED":
+        if disagree >= QUORUM:
+            return "rejected", None
+        return "infra", "UNDETERMINED_WITHOUT_QUORUM"
     return "infra", st or "NO_STATUS"
 
 
@@ -188,17 +239,22 @@ class Recorder:
         return sum(1 for r in self.rows if r["batch"] == bid and r["counted"])
 
 
-def run_batch(a, rec, code, code_sha, b, role):
+CONTRACTS = {}  # batch id -> (address, deploy tx, planted lie), reused across waves
+
+
+def run_batch(a, rec, code, code_sha, b, role, upto, stop_ts):
     c, acct = S.ACCTS[role]
     have = rec.counted(b["id"])
-    if have >= b["trials"]:
+    if have >= upto:
         return
-    addr = dtx = None
-    planted = None
+    addr, dtx, planted = CONTRACTS.get(b["id"], (None, None, None))
     failures_in_row = 0
     i = have
     attempts = {}
-    while i < b["trials"]:
+    while i < upto:
+        if time.time() >= stop_ts:
+            log(f"[{b['id']}] stop time reached")
+            return
         if addr is None:
             for k in range(3):
                 try:
@@ -209,6 +265,7 @@ def run_batch(a, rec, code, code_sha, b, role):
                         raise RuntimeError(f"deploy status {r.get('status_name') or r.get('status')}")
                     cfg = plain(c.read_contract(address=addr, function_name="config", args=[]))
                     planted = cfg["planted"]
+                    CONTRACTS[b["id"]] = (addr, dtx, planted)
                     break
                 except Exception as e:
                     log(f"[{b['id']}] deploy failed ({str(e)[:120]}), try {k + 1} of 3")
@@ -227,6 +284,7 @@ def run_batch(a, rec, code, code_sha, b, role):
         tx = None
         try:
             fees = S._fees(c, acct)
+            throttle()
             tx = c.write_contract(address=addr, function_name="trial", args=[], value=0, fees=fees, consensus_max_rotations=a.rotations)
             row["tx"] = tx
             deadline = time.time() + a.wait
@@ -258,6 +316,7 @@ def run_batch(a, rec, code, code_sha, b, role):
         failures_in_row += 1
         if row["infra_reason"] in ("STUDIO_STALL", "LEADER_ERROR") or failures_in_row >= 2:
             addr = None  # a fresh contract for the rest of the batch
+            CONTRACTS.pop(b["id"], None)
         if attempts[i] >= MAX_ATTEMPTS:
             log(f"[{b['id']} #{i}] gave up after {MAX_ATTEMPTS} attempts")
             i += 1
@@ -288,26 +347,55 @@ def main():
             "runner": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6", "genlayer_py": "0.19.2",
             "rotations": a.rotations, "workers": a.workers, "seed": a.seed, "base": a.base, "tasks_file": a.tasks_file or None,
             "batches": [{k: b[k] for k in ("id", "mode", "fault", "slug", "type", "trials")} for b in batches],
-            "started": utc(), "validators_at_start": validators_snapshot(c0)}
-    log(f"part {a.part}: {len(batches)} batches, {sum(b['trials'] for b in batches)} trials, {a.workers} workers, rotations {a.rotations}")
-    queue = list(batches)
+            "wave": a.wave, "stop_at": a.stop_at, "quorum": QUORUM, "send_gap_s": SEND_GAP,
+            "started": utc(), "validators_at_start": validators_snapshot(c0),
+            "pages_at_start": page_hashes([b["spec"] for b in {b["slug"]: b for b in batches}.values()])}
+    from datetime import datetime, timezone
+    stop_ts = datetime.strptime(a.stop_at, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp()
+    log(f"part {a.part}: {len(batches)} batches, {sum(b['trials'] for b in batches)} trials, {a.workers} workers, rotations {a.rotations}, "
+        f"waves of {a.wave}, stop at {a.stop_at} UTC")
+    jobs = []
+    w = 0
+    while any(b["trials"] > w * a.wave for b in batches):
+        jobs += [(b, min(b["trials"], (w + 1) * a.wave)) for b in batches if b["trials"] > w * a.wave]
+        w += 1
     qlock = threading.Lock()
+    busy = set()
 
     def worker(role):
-        while True:
+        while time.time() < stop_ts:
+            job = None
             with qlock:
-                if not queue:
+                for k, (b, upto) in enumerate(jobs):
+                    if b["id"] not in busy:
+                        job = jobs.pop(k)
+                        busy.add(b["id"])
+                        break
+                if job is None and not jobs:
                     return
-                b = queue.pop(0)
+            if job is None:
+                time.sleep(2)
+                continue
+            b, upto = job
             try:
-                run_batch(a, rec, code, code_sha, b, role)
+                run_batch(a, rec, code, code_sha, b, role, upto, stop_ts)
             except Exception as e:
                 log(f"[{b['id']}] worker error {str(e)[:200]}")
+            finally:
+                with qlock:
+                    busy.discard(b["id"])
 
-    with ThreadPoolExecutor(max_workers=a.workers) as ex:
-        list(ex.map(worker, roles))
+    for pass_ in range(3):  # the waves, then up to two top-up passes for batches left short
+        with ThreadPoolExecutor(max_workers=a.workers) as ex:
+            list(ex.map(worker, roles))
+        short = [b for b in batches if rec.counted(b["id"]) < b["trials"]]
+        if not short or time.time() >= stop_ts:
+            break
+        log(f"top-up pass {pass_ + 1}: {len(short)} batches short")
+        jobs = [(b, b["trials"]) for b in short]
     meta["finished"] = utc()
     meta["validators_at_end"] = validators_snapshot(c0)
+    meta["pages_at_end"] = page_hashes([b["spec"] for b in {b["slug"]: b for b in batches}.values()])
     meta["attempts"] = rec.rows
     (ROOT / "examples" / f"matrix-{a.part}.json").write_text(json.dumps(meta, indent=1, default=str))
     counted = [r for r in rec.rows if r["counted"]]

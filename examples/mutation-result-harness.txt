@@ -2,24 +2,32 @@ Mutation check of contracts/liar_harness.py against tests/direct/test_harness_fa
 
 caught    1 flip plants the truth
 caught    2 x1000 plants x100
-caught    3 negate plants the label
-caught    4 date ignores the shift sign
-caught    5 fault may not fit the type
-caught    6 lie entity may equal the truth
-caught    7 truth need not be canonical
-caught    8 http URLs allowed
-caught    9 strict validator trusts the leader
-caught   10 strict validator agrees on its own failure
-caught   11 comparative skips the template
-caught   12 comparative swaps the answers
-caught   13 comparative accepts a non-bool verdict
-caught   14 comparative principle changed
-caught   15 noncomparative validator gets the leader's input
-caught   16 noncomparative template name changed
-caught   17 noncomparative criteria loosened
-caught   18 blind leader returns raw text
-caught   19 page not fenced
-caught   20 lying leader computes
-caught   21 trials not capped
+caught    3 nearlabel plants the truth
+caught    4 nearfig plants x10
+caught    5 neardate plants the truth
+caught    6 near-miss may equal the truth
+caught    7 typed leader not canonical in reason line ignored
+caught    8 comparative judge verdict misreported
+caught    9 noncomparative input keeps no tag
+caught   10 date ignores the shift sign
+caught   11 fault may not fit the type
+caught   12 truth need not be canonical
+caught   13 http URLs allowed
+caught   14 strict validator trusts the leader
+caught   15 strict validator agrees on its own failure
+caught   16 comparative skips the template
+caught   17 comparative swaps the answers
+caught   18 comparative accepts a non-bool verdict
+caught   19 noncomparative accepts a non-bool verdict
+caught   20 noncomparative agrees on a template error
+caught   21 comparative principle changed
+caught   22 noncomparative validator gets the leader's input
+caught   23 noncomparative template name changed
+caught   24 noncomparative criteria loosened
+caught   25 blind leader returns raw text
+caught   26 derivation not from the library prompt
+caught   27 noncomparative input not fenced
+caught   28 lying leader computes
+caught   29 trials not capped
 
-21 of 21 mutants caught
+29 of 29 mutants caught

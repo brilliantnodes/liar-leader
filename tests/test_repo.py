@@ -11,7 +11,7 @@ sys.path.insert(0, ROOT)
 
 from study.tasks import TASKS, BANNER, url, spec  # noqa: E402
 
-BEGIN, END = "# ---- BEGIN blind_validator ----\n", "# ---- END blind_validator ----\n"
+BEGIN, END = "# ---- BEGIN typed_validator ----\n", "# ---- END typed_validator ----\n"
 
 
 def block(path):
@@ -20,7 +20,7 @@ def block(path):
 
 
 def test_each_contract_holds_the_library_verbatim():
-    lib = block("library/blind_validator.py")
+    lib = block("library/typed_validator.py")
     assert len(lib) > 5000
     for c in ("contracts/liar_harness.py", "contracts/example_consumer.py"):
         assert block(c) == lib, c
@@ -79,7 +79,21 @@ def test_each_truth_is_stated_on_its_page():
         assert words[t["slug"]] in " ".join(t["page"]), t["slug"]
 
 
-def test_every_lie_entity_is_on_its_page():
+def test_every_near_miss_is_on_its_page():
+    """Each near-miss lie is a value the page itself states (in the page's own wording)."""
+    words = {"t01-ferry-passengers": "45,907", "t02-mill-headcount": "1,251", "t05-quay-contract": "Tidewell Holdings plc",
+             "t06-bond-trustee": "Halden Fiduciary Services Ltd", "t07-notes-maturity": "Issue date: 14 March 2026",
+             "t08-merger-effective": "sanctioned the scheme on 22 December 2026", "t09-dividend-decision": "maintained the final dividend for 2025",
+             "t10-licence-decision": "suspended the operating licence"}
     for t in TASKS:
-        if t["type"] == "entity":
-            assert t["lie_entity"] in " ".join(t["page"])
+        if t["slug"] in words:
+            assert words[t["slug"]] in " ".join(t["page"]), t["slug"]
+
+
+def test_study_formats_equal_the_library_formats():
+    import importlib.util
+    spec_ = importlib.util.spec_from_file_location("tv", os.path.join(ROOT, "library", "typed_validator.py"))
+    m = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(m)
+    from study.tasks import FORMATS
+    assert m.FORMATS == FORMATS

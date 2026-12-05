@@ -60,7 +60,7 @@ def validators_say(d, fid, v):
 
 @pytest.mark.parametrize("fid,leader,canonical", [
     ("maturity", "15 March 2031", "2031-03-15"), ("trustee", "Corran Trust Co. Ltd", "Corran Trust Company Limited"),
-    ("passengers", "48,213", "48213"), ("tariff", "yes", "YES"), ("dividend", "The dividend was suspended", "suspended"),
+    ("passengers", "48,213", "48213"), ("tariff", "yes", "YES"), ("dividend", "Suspended.", "suspended"),
 ])
 def test_read_stores_the_canonical_value(desk, fid, leader, canonical):
     add(desk, fid)
@@ -197,5 +197,6 @@ def test_no_plant_path_in_the_consumer():
     src = open(CONSUMER).read()
     for word in ("fault", "plant", "planted", "lie", "lies", "liar_harness"):
         assert not re.search(r"\b" + word + r"\b", src, re.IGNORECASE), word
-    assert "blind_consensus(derive, comparator_for(f))" in src
+    assert "typed_consensus(derive, comparator_for(f))" in src
+    assert 'return read_answer(f["url"], f["question"], answer_format(f["type"], f.get("labels")))' in src
     assert src.count("gl.vm.run_nondet_unsafe") == 1  # the library's one call; nothing else bypasses it
