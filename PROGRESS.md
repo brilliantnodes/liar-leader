@@ -16,3 +16,4 @@ Blockers: none. Pages must be published before the full run (DESIGN.md section 1
 - 2026-12-05 12:04 run A complete: 992 counted (1,280 attempts). 0/672 planted values accepted; 320/320 honest accepted; 2 of 2,016 judged lie votes agreed.
 - 2026-12-05 12:11 part B complete (tolerance principle): nearfig accepted 23/24 (correct by that principle), x1000 0/24.
 - 2026-12-05 12:30 analysis, results page and README written; chain re-check (tools/verify.py) running with back-off on Studio's request limit.
+- 2026-12-05 12:24 chain re-check: run A 992/992 transactions and 188/188 contracts match (two committed harness versions); part B 64/64 and 8/8. Done; ready for the coordinator's review and submission.

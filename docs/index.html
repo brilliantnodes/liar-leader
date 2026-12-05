@@ -172,7 +172,8 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
 <script>
 const EXPLORER = "https://explorer-studio.genlayer.com/tx/";
 const pct = x => x == null ? "–" : (100 * x).toFixed(0) + "%";
-const ci = w => w && w[0] != null ? `[${pct(w[0])}–${pct(w[1])}]` : "";
+const pci = x => x == null ? "–" : (x > 0 && x < 0.1 ? (100 * x).toFixed(1) : (100 * x).toFixed(0)) + "%";
+const ci = w => w && w[0] != null ? `[${pci(w[0] < 1e-9 ? 0 : w[0])}–${pci(w[1])}]` : "";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function mix(a, b, t) { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
