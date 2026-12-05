@@ -101,7 +101,6 @@ FORMATS = {
     "date": "the date as YYYY-MM-DD",
     "label": "exactly one of these labels: {labels}",
 }
-LAST = {"tag": ""}  # the fence tag of the evidence this node last read (for the reason line)
 
 
 def answer_format(kind: str, labels=None) -> str:
@@ -122,12 +121,24 @@ def question_prompt(question: str, fmt: str, page) -> tuple:
     )
 
 
+class Answer(str):
+    """An answer text that also carries the fence tag of the evidence it was read from
+    (attribute .tag), for the reason line. It compares and encodes as plain text."""
+    tag = ""
+
+
 def read_answer(url: str, question: str, fmt: str) -> str:
-    """Render the page, ask this node's model once, return its answer text."""
+    """Render the page, ask this node's model once, return its answer text (an Answer).
+    A refusal carries the tag too (.tag on the Refused exception)."""
     from genlayer import gl
     tag, prompt = question_prompt(question, fmt, gl.nondet.web.render(url, mode="text"))
-    LAST["tag"] = tag
-    return parse_answer(gl.nondet.exec_prompt(prompt))
+    try:
+        a = Answer(parse_answer(gl.nondet.exec_prompt(prompt)))
+    except Refused as e:
+        e.tag = tag
+        raise
+    a.tag = tag
+    return a
 
 
 def report(**codes) -> None:
@@ -454,13 +465,14 @@ def typed_validator(derive, comparator):
     def validator_fn(leaders_res) -> bool:
         tag = ""
         try:
-            mine = comparator.parse(derive())
-            tag = LAST.get("tag", "")
-        except Refused:
-            report(design="typed", tag=LAST.get("tag", ""), derive="refused", vote="disagree")
+            raw = derive()
+            tag = getattr(raw, "tag", "")
+            mine = comparator.parse(raw)
+        except Refused as e:
+            report(design="typed", tag=getattr(e, "tag", tag), derive="refused", vote="disagree")
             return False
         except Exception as e:
-            report(design="typed", tag=LAST.get("tag", ""), derive="error", error=type(e).__name__, vote="disagree")
+            report(design="typed", tag=getattr(e, "tag", tag), derive="error", error=type(e).__name__, vote="disagree")
             return False
         if not isinstance(leaders_res, _vm().Return):
             report(design="typed", tag=tag, derive="ok", leader="not_a_return", vote="disagree")

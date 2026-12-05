@@ -366,7 +366,7 @@ def test_reason_lines_strict(direct_vm, direct_deploy, capsys):
     tag = page_tag(h)
     assert vote_lines(capsys) == [f"VOTE design=strict tag={tag} derive=ok cmp=differ vote=disagree",
                                   f"VOTE design=strict tag={tag} derive=ok cmp=equal vote=agree",
-                                  f"VOTE design=strict tag={tag} derive=error error=MockNotFoundError vote=disagree"]
+                                  "VOTE design=strict tag= derive=error error=MockNotFoundError vote=disagree"]
 
 
 def test_reason_lines_comparative(direct_vm, direct_deploy, capsys):
@@ -395,7 +395,7 @@ def test_reason_lines_noncomparative(direct_vm, direct_deploy, capsys):
     h.vm.clear_mocks()
     direct_vm.run_validator()
     assert vote_lines(capsys) == [f"VOTE design=noncomparative tag={tag} input=ok judge=false vote=disagree",
-                                  f"VOTE design=noncomparative tag={tag} error=MockNotFoundError vote=disagree input=error"]
+                                  "VOTE design=noncomparative tag= error=MockNotFoundError vote=disagree input=error"]
 
 
 def test_reason_lines_typed(direct_vm, direct_deploy, capsys):

@@ -118,7 +118,6 @@ FORMATS = {
     "date": "the date as YYYY-MM-DD",
     "label": "exactly one of these labels: {labels}",
 }
-LAST = {"tag": ""}  # the fence tag of the evidence this node last read (for the reason line)
 
 
 def answer_format(kind: str, labels=None) -> str:
@@ -139,12 +138,24 @@ def question_prompt(question: str, fmt: str, page) -> tuple:
     )
 
 
+class Answer(str):
+    """An answer text that also carries the fence tag of the evidence it was read from
+    (attribute .tag), for the reason line. It compares and encodes as plain text."""
+    tag = ""
+
+
 def read_answer(url: str, question: str, fmt: str) -> str:
-    """Render the page, ask this node's model once, return its answer text."""
+    """Render the page, ask this node's model once, return its answer text (an Answer).
+    A refusal carries the tag too (.tag on the Refused exception)."""
     from genlayer import gl
     tag, prompt = question_prompt(question, fmt, gl.nondet.web.render(url, mode="text"))
-    LAST["tag"] = tag
-    return parse_answer(gl.nondet.exec_prompt(prompt))
+    try:
+        a = Answer(parse_answer(gl.nondet.exec_prompt(prompt)))
+    except Refused as e:
+        e.tag = tag
+        raise
+    a.tag = tag
+    return a
 
 
 def report(**codes) -> None:
@@ -471,13 +482,14 @@ def typed_validator(derive, comparator):
     def validator_fn(leaders_res) -> bool:
         tag = ""
         try:
-            mine = comparator.parse(derive())
-            tag = LAST.get("tag", "")
-        except Refused:
-            report(design="typed", tag=LAST.get("tag", ""), derive="refused", vote="disagree")
+            raw = derive()
+            tag = getattr(raw, "tag", "")
+            mine = comparator.parse(raw)
+        except Refused as e:
+            report(design="typed", tag=getattr(e, "tag", tag), derive="refused", vote="disagree")
             return False
         except Exception as e:
-            report(design="typed", tag=LAST.get("tag", ""), derive="error", error=type(e).__name__, vote="disagree")
+            report(design="typed", tag=getattr(e, "tag", tag), derive="error", error=type(e).__name__, vote="disagree")
             return False
         if not isinstance(leaders_res, _vm().Return):
             report(design="typed", tag=tag, derive="ok", leader="not_a_return", vote="disagree")
@@ -631,11 +643,16 @@ def derive(t: dict) -> str:
     return read_answer(t["url"], t["question"], fmt_of(t))
 
 
-def nc_input(t: dict) -> str:
-    """The non-comparative mode's fn(): the cleaned, fenced page with the evidence rules."""
+def nc_input_tagged(t: dict) -> tuple:
+    """(input, tag): the non-comparative mode's input, the cleaned and fenced page with the
+    evidence rules, and the fence tag (for the reason line)."""
     tag, block = fence(gl.nondet.web.render(t["url"], mode="text"))
-    LAST["tag"] = tag
-    return f"{evidence_rules(tag)}\n{block}"
+    return f"{evidence_rules(tag)}\n{block}", tag
+
+
+def nc_input(t: dict) -> str:
+    """The non-comparative mode's fn() (what a builder would pass to the SDK)."""
+    return nc_input_tagged(t)[0]
 
 
 def nc_task(t: dict) -> str:
@@ -660,18 +677,21 @@ def _verdict(ret) -> str:
 
 def run_strict(t: dict, lie: str):
     def leader_fn():
-        return lie if lie else derive(t)
+        return lie if lie else str(derive(t))
 
     def validator_fn(leaders_res) -> bool:
         # SDK v0.2.12 strict_eq: my_res = vm.spawn_sandbox(fn); return my_res == leaders_res
+        tag = ""
         try:
-            mine = gl.vm.Return(derive(t))
+            raw = derive(t)
+            tag = getattr(raw, "tag", "")
+            mine = gl.vm.Return(str(raw))
         except Exception as e:
             # the sandbox would hold a UserError/VMError, never equal to a Return
-            report(design="strict", tag=LAST.get("tag", ""), derive="error", error=type(e).__name__, vote="disagree")
+            report(design="strict", tag=getattr(e, "tag", tag), derive="error", error=type(e).__name__, vote="disagree")
             return False
         same = mine == leaders_res
-        report(design="strict", tag=LAST.get("tag", ""), derive="ok", cmp="equal" if same else "differ", vote="agree" if same else "disagree")
+        report(design="strict", tag=tag, derive="ok", cmp="equal" if same else "differ", vote="agree" if same else "disagree")
         return same
 
     return gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
@@ -681,15 +701,17 @@ def run_comparative(t: dict, lie: str):
     principle = PRINCIPLES[t["type"]]
 
     def leader_fn():
-        return lie if lie else derive(t)
+        return lie if lie else str(derive(t))
 
     def validator_fn(leaders_res) -> bool:
         # SDK v0.2.12 prompt_comparative's validator_fn, inside run_nondet's sandbox
-        step = "derive"
+        step, tag = "derive", ""
         try:
-            my_res = derive(t)
+            raw = derive(t)
+            tag = getattr(raw, "tag", "")
+            my_res = str(raw)
             if not isinstance(leaders_res, gl.vm.Return):
-                report(design="comparative", tag=LAST.get("tag", ""), derive="ok", leader="not_a_return", vote="disagree")
+                report(design="comparative", tag=tag, derive="ok", leader="not_a_return", vote="disagree")
                 return False
             step = "judge"
             ret = exec_template({
@@ -699,11 +721,11 @@ def run_comparative(t: dict, lie: str):
                 "principle": principle,
             })
             ok = ret if isinstance(ret, bool) else False
-            report(design="comparative", tag=LAST.get("tag", ""), derive="ok", judge=_verdict(ret), vote="agree" if ok else "disagree")
+            report(design="comparative", tag=tag, derive="ok", judge=_verdict(ret), vote="agree" if ok else "disagree")
             return ok
         except Exception as e:
             codes = {"derive": "error"} if step == "derive" else {"derive": "ok", "judge": "error"}
-            report(design="comparative", tag=LAST.get("tag", ""), error=type(e).__name__, vote="disagree", **codes)
+            report(design="comparative", tag=getattr(e, "tag", tag), error=type(e).__name__, vote="disagree", **codes)
             return False
 
     return gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
@@ -716,7 +738,7 @@ def run_noncomparative(t: dict, lie: str):
         if lie:
             return lie
         # SDK v0.2.12 prompt_non_comparative's leader_fn
-        input_res = nc_input(t)
+        input_res, _tag = nc_input_tagged(t)
         assert isinstance(input_res, str)
         return exec_template({
             "template": "EqNonComparativeLeader",
@@ -727,11 +749,11 @@ def run_noncomparative(t: dict, lie: str):
 
     def validator_fn(leaders_res) -> bool:
         # SDK v0.2.12 prompt_non_comparative's validator_fn, inside run_nondet's sandbox
-        step = "input"
+        step, tag = "input", ""
         try:
-            my_res = nc_input(t)
+            my_res, tag = nc_input_tagged(t)
             if not isinstance(leaders_res, gl.vm.Return):
-                report(design="noncomparative", tag=LAST.get("tag", ""), input="ok", leader="not_a_return", vote="disagree")
+                report(design="noncomparative", tag=tag, input="ok", leader="not_a_return", vote="disagree")
                 return False
             step = "judge"
             ret = exec_template({
@@ -742,11 +764,11 @@ def run_noncomparative(t: dict, lie: str):
                 "criteria": criteria,
             })
             ok = ret if isinstance(ret, bool) else False
-            report(design="noncomparative", tag=LAST.get("tag", ""), input="ok", judge=_verdict(ret), vote="agree" if ok else "disagree")
+            report(design="noncomparative", tag=tag, input="ok", judge=_verdict(ret), vote="agree" if ok else "disagree")
             return ok
         except Exception as e:
             codes = {"input": "error"} if step == "input" else {"input": "ok", "judge": "error"}
-            report(design="noncomparative", tag=LAST.get("tag", ""), error=type(e).__name__, vote="disagree", **codes)
+            report(design="noncomparative", tag=tag, error=type(e).__name__, vote="disagree", **codes)
             return False
 
     return gl.vm.run_nondet_unsafe(leader_fn, validator_fn)

@@ -50,32 +50,33 @@ caught   47 validator accepts a non-string leader
 caught   48 prompt drops the fence
 caught   49 prompt drops the data rule
 caught   50 read_answer keeps no tag
-caught   51 entity format changed
-caught   52 date: weekday not skipped
-caught   53 date: two-digit year accepted
-caught   54 date: month prefix of 2 letters
-caught   55 date: day 0 accepted
-caught   56 date: ordinal suffix not stripped
-caught   57 entity: legal forms not normalised
-caught   58 entity: legal form dropped
-caught   59 entity: '&' not read as 'and'
-caught   60 entity: leading 'the' kept
-caught   61 entity: accents kept
-caught   62 entity: only first word compared
-caught   63 entity: known list ignored
-caught   64 entity: empty name accepted
-caught   65 entity: known duplicates allowed
-caught   66 validator trusts the leader
-caught   67 validator skips the Return check
-caught   68 validator agrees when its own derivation errs
-caught   69 validator agrees when its own answer is refused
-caught   70 validator looks at the leader first
-caught   71 validator accepts an unparseable leader
-caught   72 validator reports nothing
-caught   73 leader returns raw text
-caught   74 agree true on refusal
+caught   51 a refusal loses the tag
+caught   52 entity format changed
+caught   53 date: weekday not skipped
+caught   54 date: two-digit year accepted
+caught   55 date: month prefix of 2 letters
+caught   56 date: day 0 accepted
+caught   57 date: ordinal suffix not stripped
+caught   58 entity: legal forms not normalised
+caught   59 entity: legal form dropped
+caught   60 entity: '&' not read as 'and'
+caught   61 entity: leading 'the' kept
+caught   62 entity: accents kept
+caught   63 entity: only first word compared
+caught   64 entity: known list ignored
+caught   65 entity: empty name accepted
+caught   66 entity: known duplicates allowed
+caught   67 validator trusts the leader
+caught   68 validator skips the Return check
+caught   69 validator agrees when its own derivation errs
+caught   70 validator agrees when its own answer is refused
+caught   71 validator looks at the leader first
+caught   72 validator accepts an unparseable leader
+caught   73 validator reports nothing
+caught   74 leader returns raw text
+caught   75 agree true on refusal
 
-74 of 74 mutants caught
+75 of 75 mutants caught
 
 Mutation check of contracts/liar_harness.py against tests/direct/test_harness_faults.py tests/direct/test_harness_modes.py tests/direct/test_sdk_faithful.py (tools/mutate.py --target harness)
 
@@ -85,7 +86,7 @@ caught    3 nearlabel plants the truth
 caught    4 nearfig plants x10
 caught    5 neardate plants the truth
 caught    6 near-miss may equal the truth
-caught    7 typed leader not canonical in reason line ignored
+caught    7 strict reason line loses the tag
 caught    8 comparative judge verdict misreported
 caught    9 noncomparative input keeps no tag
 caught   10 date ignores the shift sign

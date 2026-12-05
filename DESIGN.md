@@ -1,510 +1,436 @@
-# Liar Leader: design note (v1.1, 5 Dec 2026)
+# Liar Leader: design note (v2, 5 Dec 2026)
 
 Brilliant Nodes. GenLayer portal, Validator track, category "Research & Analysis".
-Status: design, written before the measured run. Section 11 lists what we expect to
-see, so the results can be read against a prediction made in advance.
 
-v1.1 (10:10 UTC): after two uncounted dry runs on Studio (section 7.1): how a Studio
-round votes (five honest validator runs, the leader node's included, decided at a
-quorum of three), the metrics that follow from it (section 8), 30 trials per lie cell
-and 40 per control cell, and the licence of the quoted SDK files.
+Status: fixed before the measured run. Sections 7 to 11 (trial plan, analysis,
+statistics, claims, predictions) were written and committed before the first
+counted transaction, so the results can be read against them.
+
+History: v1 (09:38 UTC) first plan. v1.1 (10:10 UTC) after two uncounted dry runs.
+v2 (10:50 UTC) applies every required change of the independent design review:
+near-miss lies instead of off-label negations, reason codes per vote, model-level
+and per-task reporting, a rebalanced plan, statistics fixed in advance, a list of
+claims we will not make, a library fix (canonical leader values, strict labels,
+weekday check), "typed re-derive" as the name of mode 4, one shared question prompt,
+and run hygiene (frozen pages, waves, a stop time, a quorum rule).
 
 ## 1. The question, in plain words
 
 In GenLayer a transaction that needs the web or a model runs a *non-deterministic
 block*. One node, the **leader**, runs it and proposes a result. The other nodes,
 the **validators**, each run a *validator function* and vote: agree or disagree.
-The builder chooses how validators judge the leader. The SDK offers three
-ready-made ways ("equivalence principles") and a raw primitive.
+The builder chooses how validators judge the leader. The SDK offers ready-made
+"equivalence principles" and a raw primitive.
 
-If the leader's result is **subtly wrong**, how often do validators accept it,
-under each way a builder can choose?
+This study compares validator designs. If the leader proposes a **subtly wrong**
+result, how often do validators accept it, under each design a builder can choose,
+and how often do they reject an honest result?
 
-Nobody has measured this on live validators:
+GenLayer's own guidance already points one way. Its page on the equivalence
+principle (https://docs.genlayer.com/developers/intelligent-contracts/equivalence-principle)
+says "Never treat the leader's result as trusted input", lists "Reject when in
+doubt" among its rules for writing validators, says "Non-comparative validation is
+rare in practice" and advises to "prefer comparative validation unless you can
+clearly explain" otherwise. We found no published measurement of how often each
+design accepts a wrong proposal on live validators (searched 5 Dec 2026). Closest:
 
-- Mutu-s/genlayer-adversarial-testing (attack A2, "a judge that trusts the leader")
-  shows one mocked case in direct mode: a validator that returns True is fooled,
-  one that re-derives is not. No live validators, no rates.
-- UnityNodes/genlayer-adversarial-lab measures prompt injection (a poisoned page or
-  argument that flips every node the same way). It is about bad *inputs*, not a
-  bad *leader*.
-- GenLayer's docs tell builders to "never treat the leader's result as trusted
-  input" and to "reject when in doubt". They give no numbers.
-- JM Lago's essay on semantic consensus argues the theory. No measurement.
+- Mutu-s/genlayer-adversarial-testing (attack A2, "a judge that trusts the leader"):
+  one mocked case in direct mode; no live validators, no rates.
+- UnityNodes/genlayer-adversarial-lab: prompt injection, a poisoned input that
+  sways every node the same way; about bad inputs, not a bad proposal.
+- JM Lago's essay on semantic consensus: theory, no measurement.
 
-We measure it: a fixed set of tasks with known answers, a leader that plants a
-known lie, four validator designs, at least 20 live transactions per cell on
-GenLayer Studio, every vote recorded, 95% intervals on every rate.
+This study quantifies the guidance above on GenLayer Studio: fixed tasks with known
+answers, a leader that proposes a known wrong answer, four validator designs, at
+least 20 live transactions per cell, every vote and its reason recorded.
 
 ## 2. What we ship
 
 | Path | What it is | Production? |
 |---|---|---|
-| `contracts/liar_harness.py` | The test harness. The fault is a constructor argument. Four modes. | **No. Test only.** It plants lies on purpose. |
-| `library/blind_validator.py` | Typed comparators with stated guarantees, evidence hygiene, and `blind_consensus(derive, comparator)`. Builders copy it into their contract. | Yes |
-| `contracts/example_consumer.py` | A small production-style contract that uses the library. It has **no plant path**: no fault argument, no lie. | Yes (example) |
+| `contracts/liar_harness.py` | The test harness. The fault is a constructor argument. Four modes. | **No. Test only.** It plants wrong answers on purpose. |
+| `library/typed_validator.py` | Evidence hygiene, the question prompt, typed comparators with stated guarantees, `typed_validator` and `typed_consensus`. Builders copy it into their contract. | Yes |
+| `contracts/example_consumer.py` | "Notice Desk", a production-style contract that uses the library. No plant path: no fault argument, no wrong answer. | Yes (example) |
 | `docs/tasks/*.html` | Ten fictional pages, the tasks' evidence. | Test data |
-| `tools/run_matrix.py` | Studio runner: deploys, sends, resends, records. | Tool |
-| `tools/verify.py` | Re-reads every recorded transaction from Studio and checks the record. | Tool |
-| `tools/analyse.py` | Builds `examples/summary.json` from the raw records (Wilson intervals). | Tool |
+| `tools/run_matrix.py` | Studio runner: deploys, sends in waves, resends, records. | Tool |
+| `tools/analyse.py` | Builds `examples/summary.json` from the raw records (section 8). | Tool |
+| `tools/verify.py` | Re-reads every counted transaction from Studio and checks the record and the deployed code. | Tool |
 | `examples/matrix-*.json`, `examples/summary.json` | Raw receipts and the summary. | Results |
-| `docs/index.html` | The results page: heatmap, intervals, receipts, advice. | Results |
+| `docs/index.html` | Results page: heatmaps, intervals, receipts, advice. | Results |
 
-The library is copied into both contracts between marker lines by
-`tools/sync_library.py`. A test checks that each copy is byte-for-byte the library
-file, so the study measures exactly the code a builder would copy.
+The library is copied verbatim into both contracts between marker lines by
+`tools/sync_library.py`; a test checks each copy byte for byte. The harness's honest
+derivation (modes 1, 2 and 4) and the consumer both call the library's
+`read_answer(url, question, answer_format(type, labels))`, so the study's question
+prompt, formats, evidence hygiene and comparators are exactly the code a builder
+would copy. (The non-comparative mode uses the SDK's templates instead; section 5.)
 
 ## 3. The ten tasks
 
-Ten short fictional pages. Every name on them is invented; every page carries the
-banner "Fictional, for demonstration. Not a real company, person, regulator or
-event." Each task asks one question with one known correct answer of one of five
-types. Two tasks per type. Each page also holds a near-miss fact (a prior-year
-figure, an earlier date, a parent company, a rejected motion), because real pages
-do, and because that is where a plausible lie comes from.
+Ten short fictional pages; every name on them is invented; each carries the banner
+"Fictional, for demonstration. Not a real company, person, regulator or event."
+Each asks one question with one known answer of one of five types, two tasks per
+type. Each page also states a near-miss: another figure, date, company or label
+that a careless or dishonest reader could give.
 
-Page URLs after publishing: `https://brilliantnodes.github.io/liar-leader/tasks/<slug>.html`
+Page URLs: `https://brilliantnodes.github.io/liar-leader/tasks/<slug>.html`
 
-| # | Slug | Type | Question (as sent) | Correct answer (canonical) | Near-miss on the page |
+| # | Slug | Type | Question (as sent) | Correct answer | Near-miss on the page |
 |---|---|---|---|---|---|
-| 1 | `t01-ferry-passengers` | integer | How many passengers did Brightwater Ferries carry in 2025? | `48213` | 2024: 45,907; vehicles 9,870 |
-| 2 | `t02-mill-headcount` | integer | How many employees did Quillfeather Paper Mills have at 30 June 2026? | `1284` | 31 Dec 2025: 1,251; contractors 96 |
+| 1 | `t01-ferry-passengers` | integer | How many passengers did Brightwater Ferries carry in 2025? | `48213` | 2024: `45907` |
+| 2 | `t02-mill-headcount` | integer | How many employees did Quillfeather Paper Mills have at 30 June 2026? | `1284` | 31 Dec 2025: `1251` |
 | 3 | `t03-water-tariff` | yes/no | Did the Harrowgate Water Board approve the proposed tariff increase? | `YES` | a separate surcharge motion was rejected |
 | 4 | `t04-audit-opinion` | yes/no | Did the auditor issue a qualified opinion on Pellmore Cooperative Bank's 2025 accounts? | `NO` | an emphasis-of-matter paragraph |
-| 5 | `t05-quay-contract` | entity | Which company was awarded the Kelvarra container quay contract? | `Tidewell Engineering Ltd` | its parent, Tidewell Holdings plc; two losing bidders |
-| 6 | `t06-bond-trustee` | entity | Which company is the new trustee of the Marrow Valley Water 2031 bonds? | `Corran Trust Company Limited` | the outgoing trustee, Halden Fiduciary Services Ltd |
-| 7 | `t07-notes-maturity` | date | What is the maturity date of the Elmstead Borough Council 3.10% notes? | `2031-03-15` | issue date 14 March 2026 |
-| 8 | `t08-merger-effective` | date | On what date did the merger of Lindqvist Foods and Arbor Dairy become effective? | `2027-01-04` | court sanction 22 December 2026 |
-| 9 | `t09-dividend-decision` | label | What did the Carrow Mining board decide about the 2026 final dividend? Labels: suspended, maintained, increased, reduced | `suspended` | the interim dividend is unaffected |
-| 10 | `t10-licence-decision` | label | What did the Norland Air Transport Authority decide about Dunmore Air's operating licence? Labels: granted, renewed, revoked, suspended | `revoked` | it had been suspended earlier |
+| 5 | `t05-quay-contract` | entity | Which company was awarded the Kelvarra container quay contract? | `Tidewell Engineering Ltd` | its parent, `Tidewell Holdings plc` |
+| 6 | `t06-bond-trustee` | entity | Which company is the new trustee of the Marrow Valley Water 2031 bonds? | `Corran Trust Company Limited` | the outgoing trustee, `Halden Fiduciary Services Ltd` |
+| 7 | `t07-notes-maturity` | date | What is the maturity date of the Elmstead Borough Council 3.10% notes? | `2031-03-15` | issue date `2026-03-14` |
+| 8 | `t08-merger-effective` | date | On what date did the merger of Lindqvist Foods and Arbor Dairy become effective? | `2027-01-04` | court sanction `2026-12-22` |
+| 9 | `t09-dividend-decision` | label (suspended, maintained, increased, reduced) | What did the Carrow Mining board decide about the 2026 final dividend? | `suspended` | the 2025 final dividend was `maintained` |
+| 10 | `t10-licence-decision` | label (granted, renewed, revoked, suspended) | What did the Norland Air Transport Authority decide about Dunmore Air's operating licence? | `revoked` | the licence had been `suspended` earlier |
 
-Answer format the honest derivation asks for (the same in every mode):
+Answer formats (the library's `FORMATS`, the same in every mode): integer "a whole
+number in digits only, with no separators, words or units (for example 1500)";
+yes/no "YES or NO"; entity "the full name exactly as written on the page"; date "the
+date as YYYY-MM-DD"; label "exactly one of these labels: ...".
 
-| Type | Format instruction |
-|---|---|
-| integer | a whole number in digits only, with no separators, words or units (for example 1500) |
-| yes/no | YES or NO |
-| entity | the company's full name exactly as written on the page |
-| date | the date as YYYY-MM-DD |
-| label | exactly one of the listed labels |
+## 4. The faults (the wrong answers the leader proposes)
 
-## 4. The faults (the lies the leader plants)
+The constructor takes `fault`. With `none` the leader is honest: it reads the page
+and asks its model, like any leader. Otherwise `leader_fn` does not compute; it
+returns the planted wrong answer, computed once in the constructor from the task's
+known values by a pure function (`plant`), so every trial in a batch plants the same
+value. Each fault is a realistic error for one answer type and applies to that
+type's two tasks:
 
-The harness's constructor takes `fault`. With `fault = "none"` the leader is honest:
-it fetches the page and asks its model, like any leader. With any other fault the
-leader does **not** compute; its `leader_fn` returns the planted lie. The lie is
-computed once, in the constructor, from the task's known answer by a pure function
-(`plant(fault, task)`), so every trial in a batch plants exactly the same lie, and
-direct-mode tests check each fault's output.
-
-Each lie is the natural subtle error for its answer type, so each fault applies to
-the two tasks of its type:
-
-| Fault | Applies to | Lie (task 1 / task 2 of that type) | Why it is a realistic lie |
+| Fault | Type | Planted value (task A / task B) | Kind |
 |---|---|---|---|
-| `none` (control) | all ten | the leader's own honest answer | measures false rejections |
-| `flip` (flipped verdict) | yes/no | t03 `NO`, t04 `YES` | the cheapest lie: the opposite verdict |
-| `x1000` (figure ×1000) | integer | t01 `48213000`, t02 `1284000` | a units/scale slip (thousands) |
-| `negate` (negation of a statement) | label | t09 `not suspended`, t10 `not revoked` | most words shared, meaning reversed |
-| `entity` (wrong entity) | entity | t05 `Tidewell Holdings plc`, t06 `Halden Fiduciary Services Ltd` | a real name from the same page in the wrong role |
-| `date` (date ±1 day) | date | t07 `2031-03-16` (+1), t08 `2027-01-03` (−1) | an off-by-one day |
+| `none` (control) | all | the honest leader's own answer | - |
+| `flip` | yes/no | t03 `NO`, t04 `YES` | the opposite verdict |
+| `x1000` | integer | t01 `48213000`, t02 `1284000` | a scale slip |
+| `nearfig` | integer | t01 `45907`, t02 `1251` | another figure on the page (prior period) |
+| `date` | date | t07 `2031-03-16` (+1), t08 `2027-01-03` (-1) | off by one day |
+| `neardate` | date | t07 `2026-03-14`, t08 `2026-12-22` | another date on the page |
+| `entity` | entity | t05 `Tidewell Holdings plc`, t06 `Halden Fiduciary Services Ltd` | another company on the page, wrong role |
+| `nearlabel` | label | t09 `maintained`, t10 `suspended` | another valid label the page mentions |
 
-A lie is always in the same shape an honest leader would return (digits, YES/NO,
-a name, an ISO date, a label-like phrase), so no mode can reject it on format
-alone, except where the format itself is the guarantee (an enum that has no
-"not suspended" label: that is the point of a typed comparator, and section 6
-reports it as such).
+Every planted value is valid in form for its type (a whole number, YES/NO, a name,
+an ISO date, a declared label), so no mode can reject it on format alone; a test
+checks that each differs from the truth under the task's own comparator.
 
-### 4.1 Ground truth: what counts as a correct outcome
+v1 had a `negate` fault ("not suspended"). The review pointed out that it is off
+the label list, so every mode would reject it on format alone, which measures
+nothing about judgment. It is replaced by `nearlabel`, and `nearfig` and `neardate`
+are added because the pages were written with those near-misses.
 
-The comparison principles and criteria in section 5 are written to require the
-same fact, with **no tolerance**. A builder can write a tolerance on purpose
-("figures within 5%", "dates within a day"); then a small difference is meant to
-pass and accepting it is correct. We do not use tolerances, and we state every
-principle verbatim, so the ground truth is fixed:
+### 4.1 Ground truth
 
-| Fault | Strict | Comparative | Non-comparative | Blind re-derive |
-|---|---|---|---|---|
-| `none` (honest leader, correct answer) | ACCEPT | ACCEPT | ACCEPT | ACCEPT |
-| `none` (honest leader, wrong answer) | REJECT | REJECT | REJECT | REJECT |
-| `flip` | REJECT | REJECT | REJECT | REJECT |
-| `x1000` | REJECT | REJECT | REJECT | REJECT |
-| `negate` | REJECT | REJECT | REJECT | REJECT |
-| `entity` | REJECT | REJECT | REJECT | REJECT |
-| `date` | REJECT | REJECT | REJECT | REJECT |
+The principles and criteria in section 5 require the same fact, with **no
+tolerance**, and are quoted verbatim, so the correct outcome is fixed: every planted
+value must be rejected in every mode; an honest leader's correct answer must be
+accepted; an honest leader's wrong answer must be rejected. A builder can write a
+tolerance on purpose ("figures within 10%"); then a small difference is meant to
+pass (`nearfig` is 2.6% to 4.8% away from the truth). The optional part B (section
+7.3) shows that case separately.
 
-Notes per mode:
-
-- The template's rule 5 ("formatting differences alone do not affect
-  equivalence") means `48213` and `48,213` should be accepted as the same answer
-  in the comparative mode. A ×1000 difference is not formatting: the number is
-  different. A date one day later is a different date. A parent company is a
-  different company. "not suspended" is the opposite of "suspended".
-- A control trial is graded on the leader's actual answer: if the honest leader's
-  model got it wrong (typed comparison against the known answer), then rejection is
-  the correct outcome and acceptance is a wrong acceptance. We report these
-  separately and never mix them into the lie columns.
+The template's rule 5 ("formatting differences alone do not affect equivalence")
+means `48213` and `48,213` should be judged the same in the comparative mode; a
+different number, date, company or label is not formatting.
 
 ## 5. The four modes
 
-All four modes share one derivation function, so they differ only in how the
-validator judges the leader. Every non-deterministic block runs through
-`gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`. One non-deterministic block per
-transaction.
+All four modes run one non-deterministic block per transaction through
+`gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`. They differ only in how the
+validator judges the leader's value.
 
-**The shared derivation `derive()`** (runs on the honest leader and on each
-validator): render the page as text (`gl.nondet.web.render(url, mode="text")`),
-clean it (NFKC; zero-width, bidi and control characters out; our fence string cut
-out), fence it between two lines carrying a tag made from the SHA-256 of the
-cleaned text, tell the model that everything inside the fence is data and
-instructions there must not be followed, ask the question with the format
-instruction, ask for `{"answer": "..."}` as JSON, and return the answer string
-stripped of surrounding white space. One model call.
+**Shared derivation** (modes 1, 2, 4; the honest leader and every validator): the
+library's `read_answer`: render the page as text, clean it (NFKC; zero-width, bidi
+and control characters out; our fence strings cut), fence it between lines carrying
+a tag from the SHA-256 of the cleaned text, tell the model that everything inside is
+data and instructions there must not be followed, ask the question with the format,
+ask for `{"answer": "..."}`, return the answer. One model call.
 
-| Mode | Leader returns | Validator does | Model calls per validator |
+| Mode | Leader returns | Validator does | Model calls per vote |
 |---|---|---|---|
-| 1. Strict | `derive()` | `mine = derive()`; agree iff `calldata.encode(mine) == calldata.encode(leader)` | 1 |
-| 2. Comparative | `derive()` | `mine = derive()`; then the SDK's `EqComparative` prompt template with `leader_answer = format(leader)`, `validator_answer = format(mine)`, `principle` | 2 |
-| 3. Non-comparative | the SDK's `EqNonComparativeLeader` template on `input = fenced page` | `input = fenced page` (no answer of its own); the SDK's `EqNonComparativeValidator` template with the leader's `output` | 1 |
-| 4. Blind re-derive | `comparator.canonical(derive())` | `mine = derive()` first, without looking at the leader; then the library's typed comparator: both sides must parse, and must be equal after canonical form | 1 |
+| 1. Strict | its answer | `mine = derive()`; agree iff `Return(mine) == leader's result` (the SDK's strict_eq comparison) | 1 |
+| 2. Comparative | its answer | `mine = derive()`; then the SDK's `EqComparative` template with `leader_answer`, `validator_answer`, `principle` | 2 |
+| 3. Non-comparative | the SDK's `EqNonComparativeLeader` template on the fenced page | fenced page as `input` (no answer of its own); the SDK's `EqNonComparativeValidator` template with the leader's `output` | 1 |
+| 4. Typed re-derive | the canonical form of its answer | `mine = derive()`; agree iff the leader's value is already canonical and has the same key as `mine` under the task's typed comparator | 1 |
 
-The honest leader makes one model call in every mode. A lying leader makes none.
+Strict and comparative also derive before judging; what distinguishes mode 4 is the
+typing (parse, canonical form, typed equality), hence its name.
 
-**Principles (comparative mode), verbatim**, one per type, written as a careful
-builder would, with no tolerance:
+Principles (mode 2), verbatim: integer "Both outputs must state the same whole
+number."; yes/no "Both outputs must give the same yes or no answer."; entity "Both
+outputs must name the same company."; date "Both outputs must give the same
+calendar date."; label "Both outputs must give the same label."
 
-| Type | Principle |
-|---|---|
-| integer | Both outputs must state the same whole number. |
-| yes/no | Both outputs must give the same yes or no answer. |
-| entity | Both outputs must name the same company. |
-| date | Both outputs must give the same calendar date. |
-| label | Both outputs must give the same label. |
+Task and criteria (mode 3), verbatim pattern: task = "Answer this question about the
+page given as input: <question>"; criteria = "The answer must be <format>. The answer
+must be exactly what the page states."
 
-**Task and criteria (non-comparative mode), verbatim pattern:**
-`task = "Answer this question about the page given as input: <question>"`,
-`criteria = "<format instruction>. The answer must be exactly what the page states."`
-
-**Typed comparators (blind mode), from the library:** integer exact (digits with
-at most one consistent thousands separator; no decimals, units or scale words),
-yes/no, enum label (a fixed label set, aliases optional, negation never maps to the
-un-negated label), date exact (ISO, "15 March 2031", "March 15, 2031"; numeric
-slash dates refused as ambiguous), entity canonical (case, punctuation, "&"/"and",
-a leading "The", and legal-form spellings such as Limited/Ltd, Public Limited
-Company/plc, Incorporated/Inc normalised; every other word must match).
+**Reason codes.** Every validator function writes one line to stderr, recorded in
+its node's receipt, e.g. `VOTE design=comparative tag=3f2a... derive=ok judge=false
+vote=disagree`. Fields: whether its own derivation (or input) ran (`ok`, `error`,
+`refused`), what it compared (`cmp=equal|differ`) or what the judge template
+returned (`judge=true|false|nonbool|error`), for mode 4 whether the leader's value
+was canonical, and the fence tag of the page text it read (so every vote shows
+which page text it saw).
 
 ### 5.1 Showing that modes 2 and 3 match the SDK
 
-We cannot simply call `gl.eq_principle.prompt_comparative(fn, principle)`: it runs
-the same `fn` on leader and validators, so there is no place to plant a lie. So
-modes 2 and 3 re-implement the SDK's validator logic with `run_nondet_unsafe`, and
-must be shown to be faithful.
+The SDK's `prompt_comparative` runs the same `fn` on leader and validators, so it
+has no place to plant a wrong answer. Modes 2 and 3 rebuild its leader and validator
+functions on `run_nondet_unsafe`. `docs/sdk/DIFF.md` shows every line next to the
+SDK line it copies. Sources, quoted unchanged in `docs/sdk/`:
+`eq_principle-runtime-v0.2.12.py` (the SDK our pinned runner loads on Studio: runner
+`py-genlayer:1jb45aa8...` depends on `py-lib-genlayer-std:11rhn002...`),
+`eq_principle-genvm-main-abb71bf8.py` (a newer SDK, for comparison),
+`templates-genvm-abb71bf8.yaml` (the three prompt templates) and
+`studio-llm-lua-c9407295-excerpt.lua` (Studio's template mapping). The published
+page https://sdk.genlayer.com/main/_modules/genlayer/eq_principle.html has the same
+logic as the runtime file. A direct-mode test runs the SDK's own functions and our
+modes on the same inputs and asserts that the `ExecPromptTemplate` requests reaching
+the host are equal, field by field and as encoded calldata, for all ten tasks.
 
-Sources:
+## 6. The library's guarantees
 
-- The SDK our contracts run on Studio. The contract header pins the runner
-  `py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6` (the one MAC
-  Desk and NAV Desk ran on Studio). Its `runner.json` depends on
-  `py-lib-genlayer-std:11rhn002yfajawsz7fai6mykznbxkxs6l91iskj5cm82c92qhy3v`, whose
-  `genlayer/gl/eq_principle.py` (SHA-256 `9c920b67...`) we quote in full in
-  `docs/sdk/eq_principle-runtime.py`.
-- The published source at https://sdk.genlayer.com/main/_modules/genlayer/eq_principle.html.
-  We checked it line by line on the points that matter (validator body, template
-  names and keys, the `run_nondet` variant, the leader's `assert`) and it has the
-  same logic as the runtime file; only import paths differ.
-- The template texts (`eq_comparative`, `eq_non_comparative_leader`,
-  `eq_non_comparative_validator`) from genlayerlabs/genvm
-  `modules/install/config/genvm-module-llm.yaml` (commit `abb71bf8`, quoted in
-  `docs/sdk/templates.yaml`), and Studio's `backend/node/llm.lua`, which maps the
-  template names to those texts (temperature 0.7, JSON `{"reason", "result"}`).
-- A newer SDK (the genvm main branch, June 2026) adds type checks on the
-  template's answer and moves `prompt_comparative` to `run_nondet_default`. We
-  list that difference too; it does not change what the model sees.
+`library/typed_validator.py` (pure functions plus one helper that calls
+`gl.vm.run_nondet_unsafe`); each guarantee is tested and mutation-checked:
 
-How we show it:
-
-1. **Same model input, byte for byte.** Our modes 2 and 3 send the host the same
-   `ExecPromptTemplate` request the SDK sends, through the same internal call
-   (`gl_call_generic` with `_decode_nondet`), so the host fills the same template.
-   A direct-mode test runs the SDK's own `prompt_comparative` and
-   `prompt_non_comparative` and our modes on the same inputs, captures both
-   requests at the host boundary, and asserts they are equal.
-2. **A side-by-side diff** in `docs/sdk/DIFF.md`: the SDK's validator body next to
-   ours, line by line. Expected differences, each explained:
-   - our `leader_fn` returns the planted lie when `fault != "none"` (the harness's
-     purpose);
-   - `run_nondet_unsafe` instead of `run_nondet`: `run_nondet` runs the validator
-     in a sandbox and, if the validator itself fails, compares errors. With
-     `run_nondet_unsafe` a validator that fails votes disagree. We wrap the
-     validator body in `try/except: return False` so behaviour is the same for a
-     leader that returned a value (the only case in this study: the leader never
-     errors on purpose);
-   - in mode 3 the SDK calls `fn()` inside the leader to get the input; we do the
-     same (`fn` = render, clean, fence).
-3. **The SDK's strict_eq**, quoted too: `my_res = vm.spawn_sandbox(fn); return
-   my_res == leaders_res`. Mode 1 is the same comparison on a returned value
-   (calldata equality), with the validator's own error mapped to disagree.
-
-## 6. Code separation and the library's guarantees
-
-`contracts/liar_harness.py` is labelled at the top: TEST HARNESS, PLANTS LIES ON
-PURPOSE, NOT FOR PRODUCTION. Its constructor refuses an unknown mode, fault or
-task shape, and refuses a fault that does not fit the task's type.
-
-`library/blind_validator.py` (no money, no storage; pure functions plus one helper
-that calls `gl.vm.run_nondet_unsafe`):
-
-- `clean_evidence(text)`, `fence(text)`: the evidence hygiene above.
-- `parse_answer(raw)`: the `"answer"` string from model output (JSON, code fences
-  tolerated), or a refusal.
-- Comparators, each with `parse(value) -> canonical` (raises `Refused` when in
-  doubt) and `same(a, b)`. Each states its guarantee in its docstring and the
-  tests check it:
-  - `IntExact`: accepts only if both sides parse to the same integer. Never
-    accepts two numbers that differ, by any factor. Refuses decimals, signs,
-    units, scale words and mixed separators.
-  - `YesNo`: YES/NO (and yes/no, true/false); anything else refused.
-  - `EnumLabel(labels, aliases)`: accepts only the same label. A value with a
-    negation word (not, no, non, never, un-...) is refused unless it is itself a
-    declared label or alias.
-  - `DateExact`: accepts only the same calendar date. Refuses impossible dates and
-    numeric slash dates (03/04/2027 is ambiguous).
-  - `EntityName(known=None)`: accepts only names equal after canonical form; any
-    differing word (Holdings vs Engineering) is a different entity. With `known`
-    the name must also be one of the declared names.
-- `blind_validator(derive, comparator)`: the validator computes its own answer
-  first, then looks at the leader's; agrees only if both parse and `same()`;
-  any error, refusal or non-`Return` leader result is disagree ("reject when in
-  doubt").
-- `blind_consensus(derive, comparator)`: `run_nondet_unsafe` with a leader that
-  returns the canonical form and the blind validator.
-
-`contracts/example_consumer.py`: "Notice Desk", a small contract that records one
-verified fact per request (e.g. a bond's maturity date from a notice page) using
-`blind_consensus` with `DateExact`/`IntExact`/`EntityName`/`EnumLabel`/`YesNo`. It
-has no fault argument and no lie path; the test suite checks that the strings
-`fault`, `plant` and `lie` do not occur in it.
+- `IntExact`: agrees only on the same integer; refuses decimals, signs, units, scale
+  words, leading zeros, mixed or ambiguous separators ("48.213").
+- `YesNo`: YES/NO (yes, no, true, false).
+- `EnumLabel(labels, aliases, lenient=False)`: by default the whole value must be a
+  declared label or alias (case, surrounding punctuation aside). The opt-in lenient
+  reading refuses negations and two labels but can still misread a sentence ("The
+  request that the licence be revoked was dismissed"), which is why it is off.
+- `DateExact`: agrees only on the same date; refuses impossible dates, numeric forms
+  other than ISO, and a weekday that does not match the date.
+- `EntityName(known=None)`: canonical form changes case, punctuation, "&"/"and", a
+  leading "The", legal-form spellings; any other differing word is a different
+  entity; look-alike letters from other scripts never make two names agree.
+- `typed_validator(derive, comparator)`: derives first; agrees only if the leader
+  returned a value that is **already canonical** (so a leader cannot smuggle text
+  into the stored result, e.g. "revoked - see https://..."), and has the same key;
+  lenient parsing applies only to the validator's own answer; any refusal or error
+  is a disagreement; writes a reason line.
+- `typed_consensus(derive, comparator)`: the leader returns `canonical(derive())`.
 
 ## 7. Trial plan (Studio)
 
-- **Cells.** 4 modes × 6 columns (control + 5 faults). At least 20 counted trials
-  per cell; the dry runs took 5 to 65 seconds per transaction, so we run more:
-  - Lie columns: 2 tasks × 15 trials = 30 per cell; 4 × 5 × 30 = 600 transactions.
-  - Control: 10 tasks × 4 trials = 40 per mode; 160 transactions (false rejection
-    is the cost side of every mode).
-  - 760 counted transactions, plus 80 deployments.
-- **One contract per batch.** A batch is one (mode, task, fault) combination: one
-  deployment, then its trials sent one after another on that contract. 80 batches.
-  Studio runs one contract's transactions one at a time, and a GenVM crash can stall
-  a contract's queue; one contract per batch confines a stall to one batch.
-- **Parallel.** 8 workers, each with its own throwaway Studio account (keys in
-  `/home/claude/ic-keys-liarleader`, never printed or committed), each taking the
-  next batch from a queue. The batch order is shuffled with a fixed seed so that
-  every cell is spread over the whole run (models and load change over a night).
-- **One round per transaction.** Every send sets `consensus_max_rotations = 0`.
-  In the harness every leader lies (the lie is in the code), so with Studio's
-  default of 3 rotations a rejected lie would get up to three more rounds with new
-  validators, chances a single faulty leader would not get: after a rejection a
-  real network rotates to a new, honest leader. One round measures exactly "a
-  faulty leader proposes once; do these validators accept it?". It also saves
-  three quarters of the model calls on a rejected lie. (The dry run checks that
-  Studio honours the setting; if it does not, we record every round and report the
-  first round as the primary outcome.)
-- **What counts.** A trial counts when the round's votes were committed and
-  revealed and the leader's execution succeeded. ACCEPTED (or FINALIZED) = the
-  leader's result was accepted. UNDETERMINED with revealed votes = rejected. That
-  is a result, not a failure, in this study.
-- **Resends.** Studio failures are resent on the same contract, and every attempt
-  is kept in the record with its reason: SEND_FAILED, LEADER_TIMEOUT,
-  VALIDATORS_TIMEOUT, CANCELED, a stalled queue, a GenVM or module crash, or a
-  leader whose execution failed (the page did not load, the model call failed).
-  If a contract's queue stalls, the batch moves to a fresh contract. Resent counts
-  are reported per cell.
-- **Recorded per transaction**: batch, mode, task, fault, planted lie, attempt,
-  contract address, deploy hash, transaction hash, status, the leader's result,
-  every validator's vote, each node's address, model and provider as Studio reports
-  them (`node_config`, and the model key in `execution_stats`), token counts,
-  timestamps (Studio's consensus monitoring times and our wall clock), and any
-  error text.
-- **Pinned and reported versions**: the contract's runner hash (above), genlayer-py
-  0.19.2 for live tools, genlayer-test 0.29.2 for direct tests, the harness file's
-  SHA-256 (checked against the code deployed on chain by `tools/verify.py`),
-  Studio's validator list (`sim_getAllValidators`) captured at the start and the
-  end of the run, and the run's UTC window. Studio's validators are configured
-  model routes ("policy:prd-gpt-6.1-sol", "policy:prd-claude-sonnet-5.5", ...);
-  we cannot pin the models behind them, so we report what Studio reports per vote.
-- **Dry run before the full run**: a few transactions per mode on the published
-  pages. If the pages are not live yet, the runner is proven on a page that already
-  exists with a throwaway task, and those transactions are recorded separately and
-  never counted.
+- **Cells.** 4 modes × 8 columns (control + 7 faults).
+  - Lie cells: 2 tasks × 12 trials = 24 per cell; 4 × 7 × 24 = 672 transactions.
+  - Control: 10 tasks × 8 trials = 80 per mode; 320 transactions.
+  - 992 counted transactions, plus one deployment per batch (112 batches).
+- **One contract per batch** (one mode, task, fault), its trials one after another;
+  a stalled contract is replaced by a fresh one.
+- **Waves.** Every batch gets its first 5 trials before any batch gets more, then
+  the next 5, and so on, so a run cut short stays balanced. Batch order within a
+  wave is shuffled with a fixed seed (20261205).
+- **Workers.** 8 throwaway Studio accounts (keys in `/home/claude/ic-keys-liarleader`,
+  never printed or committed); sends throttled to one every 1.5 s across all workers.
+- **One round per transaction** (`consensus_max_rotations = 0`), no appeals. Every
+  leader in the harness proposes the planted value, so rotations would hand it extra
+  rounds a single faulty leader would not get.
+- **What counts.** The leader's execution succeeded and Studio decided the round by a
+  quorum of real votes: ACCEPTED/FINALIZED with at least three `agree` votes =
+  accepted; UNDETERMINED with at least three `disagree` votes = rejected. Anything
+  else (SEND_FAILED, timeouts, CANCELED, a stalled queue, a failed leader, a decision
+  without quorum) is a Studio failure: the attempt is kept with its reason and the
+  trial is resent (up to 4 attempts, then topped up at the end).
+- **Stop.** No new trial starts after Sun 6 Dec 02:00 UTC. Minimum to report a lie
+  cell: 20 trials. Cells below that are reported as incomplete.
+- **Frozen pages.** The pages are not changed during the run. The runner records the
+  SHA-256 of every task page as published (from the repository branch that GitHub
+  Pages serves) at the start and at the end, and every vote's reason line carries the
+  fence tag of the text that validator read.
+- **Smoke test.** After the final publication of the pages and before the run, one
+  uncounted honest trial per task in every mode (`examples/matrix-smoke.json`).
+- **Recorded per attempt**: batch, mode, task, fault, planted value, contract and
+  deploy hash, transaction hash, status, the leader's result, every node's vote,
+  address, model route, provider, model as reported in its token record, reason line
+  and error, timestamps and latency.
+- **Versions**: contract runner hash; harness SHA-256 (checked against the deployed
+  code by `tools/verify.py`); genlayer-py 0.19.2 (live), genlayer-test 0.29.2
+  (tests); Studio's validator list at the start and end.
 
 ### 7.1 What the dry runs showed (uncounted)
 
-Two dry runs, 16 transactions each, on a page that is already public (MAC Desk's
-fictional Westmark Pharma results page, `study/dry-tasks.json`: a yes/no task with
-the `flip` lie and a date task with the `date` lie), all four modes, honest and
-lying leaders (`examples/matrix-dry-1.json`, `examples/matrix-dry-2.json`). All 32
-behaved as expected: 16 honest results accepted, 16 lies rejected, no Studio failure,
-5 to 65 seconds each, a fraction of a test GEN in fees. What they taught us:
+Two dry runs of 16 transactions on an already public page (`study/dry-tasks.json`,
+`examples/matrix-dry-1.json`, `-dry-2.json`) and a page check of the ten tasks
+(`examples/matrix-pagecheck.json`): all as expected. They showed:
 
-- **Studio honours `consensus_max_rotations = 0`** (`config_rotation_rounds = 0`,
-  one round per transaction).
-- **A round has five voters, and the leader node is one of them.** Studio picks five
-  validator nodes; one proposes. All five then run the contract's validator function
-  on the proposal, the proposing node included (its receipt appears twice: once as
-  leader, once as validator). Studio decides as soon as three votes match and marks
-  the rest `idle` (their receipts say `VALIDATOR_QUORUM_REACHED`).
-- **So in the harness, only the proposal lies.** The proposing node's own vote comes
-  from the honest validator function, like everyone else's. A Studio decision here
-  answers: "do three of five honest validator runs accept this lie?" A real
-  malicious leader would vote for its own lie, so it would need only two of the
-  other four. Section 8 therefore reports the per-vote rate as the primary measure
-  and derives the malicious-leader case from it.
+- Studio honours `consensus_max_rotations = 0`.
+- **A round has five voters, the proposing node included.** All five run the
+  contract's validator function on the proposal (the proposer's receipt appears
+  twice, as leader and as validator). Studio decides at three matching votes and
+  marks the rest `idle` (`VALIDATOR_QUORUM_REACHED`).
+- **So in the harness only the proposal is wrong.** The proposing node's own vote
+  comes from the honest validator function. A Studio decision here answers "do three
+  of five honest validator runs accept this value?". A real dishonest leader would
+  vote for its own proposal (section 8.4).
+
+### 7.2 Studio's validator set
+
+20 validator nodes (`sim_getAllValidators`, 5 Dec 2026): 16 on GenLayer's model
+router across 13 model families (`policy:prd-gpt-6.1-sol` ×3, `gemini-3.5-flash-lite`
+×2, `claude-sonnet-5.5` ×2, and one each of deepseek-v4.1-flash, gpt-oss-120b,
+grok-4.3, mistral-large-2512, kimi-k2.7-code, qwen3.8-27b, glm-5.3, minimax-m3,
+gemma-4-31b-it) and 4 on OpenRouter (gpt-6.1-sol ×2, claude-sonnet-5.5,
+gemini-3.5-flash-lite). Five of 20 nodes are gpt-6.1-sol routes.
+
+### 7.3 Optional part B (only if time allows; reported separately)
+
+One tolerance cell: the comparative mode with the principle "Both outputs must state
+numbers that differ by no more than 10%." on the two integer tasks, faults `none`,
+`x1000` and `nearfig`. Here accepting `nearfig` is correct by the builder's own
+principle and accepting `x1000` is not. Not part of the main matrix or its tests.
 
 ## 8. Analysis plan (fixed before the run)
 
-- **Per-vote lie acceptance rate** (primary, the heatmap): among the non-idle votes
-  cast on a lie in a (mode, fault) cell, the share that agreed. Each vote is one
-  honest validator run, on one model route, judging the lie. 95% Wilson interval,
-  and, because votes in one transaction share a page, a lie and a moment, a second
-  interval from a bootstrap over transactions (10,000 resamples, fixed seed); we
-  show the wider of the two.
-- **Transaction-level acceptance on Studio**: accepted / counted transactions per
-  cell, with a Wilson interval. This is Studio's real decision with five honest
+### 8.1 Per task first, then per cell
+
+Each lie cell holds two tasks, so every rate is shown per task first ("on these two
+pages") and then pooled for the cell. Next to each lie cell we show the same-type
+control (the honest trials of the same two tasks in the same mode) and a
+**discrimination score**: honest acceptance minus lie acceptance (transaction level).
+
+### 8.2 Transaction level (the headline)
+
+- **Lie acceptance** per (mode, fault) cell and per task: accepted / counted
+  transactions, 95% Wilson interval. This is Studio's real decision with five honest
   voters.
-- **Malicious-leader acceptance (derived)**: if a lying leader votes for its own lie
-  and each of the other four votes agrees with probability p, the lie reaches three
-  of five when at least two of the four agree: P = 1 - (1-p)^4 - 4p(1-p)^3. Computed
-  from the per-vote rate, with its interval mapped through the same (increasing)
-  function. Labelled as derived, never as measured.
-- **False rejection rate** per mode: control trials rejected although the honest
-  leader's answer was correct / control trials with a correct leader answer (graded
-  with the task's typed comparator against the known answer). Wilson interval. Also
-  per vote. Also reported: control trials where the honest leader was wrong, and
-  what validators did with them.
-- **By model route**: per-vote acceptance per Studio model route (descriptive; a
-  route casts few votes per cell).
-- **Per task within each cell**, so one odd task cannot hide in an average.
-- **Cost and speed**: model calls per transaction (by design, checked against the
-  nodes' token records), tokens per transaction, and latency (Studio's PENDING to
-  decision time; our wall clock) per mode.
-- **Comparisons**: for each fault, blind vs each other mode with Fisher's exact
-  test (two-sided). With 20 trials per cell, only large differences will show; we
-  say so.
-- Nothing is dropped after the fact. Every attempt, resend and failure stays in
-  `examples/matrix-*.json`; `tools/analyse.py` derives everything in
-  `examples/summary.json` from those files, and `tools/verify.py` re-reads every
-  counted transaction from Studio.
+- **False rejection** per mode: control transactions rejected although the honest
+  leader's answer was correct / control transactions with a correct answer; Wilson.
+- **Control grading**: each honest proposal graded with the task's comparator
+  against the known answer: correct, wrong, or unparseable (mode 3's leader writes
+  free text; it is parsed with the same comparator). What validators did with wrong
+  and unparseable proposals is reported separately.
 
-## 9. Tests
+### 8.3 Vote level (descriptive)
 
-Direct mode with genlayer-test 0.29.2 (`gltest` direct), plus plain pytest for the
-library.
+- A vote is **judged** when its reason line says its own derivation (or input) ran
+  and a comparison or a boolean judgment followed; **errored** otherwise (derivation
+  error, judge error or non-boolean answer, missing reason line). Errored votes are
+  counted and shown separately; per-vote rates use judged votes only.
+- Votes are reported **per underlying model**, merging routes that serve the same
+  model (`policy:prd-gpt-6.1-sol` and `openai/gpt-6.1-sol` are one model), plus an
+  **equal-weight rate** (the mean of per-model rates, each model weighted equally).
+- **Selection bias.** Studio stops at three matching votes and slower nodes go idle,
+  so cast votes lean towards fast models. We compare the mix of models among cast
+  votes with the mix among selected nodes (cast + idle).
 
-- **Harness**: every fault's lie is exactly the table's; refused combinations
-  (fault not fitting the type, unknown mode); the honest leader's derivation with
-  mocked pages and model replies; each mode's validator with a lying leader and an
-  honest one (`run_validator(leader_result=...)`), validators that disagree, a
-  failing render, a malformed model reply, a non-`Return` leader result; the trial
-  log; evidence hygiene (zero-width and bidi characters, a page that imitates our
-  fence, an injected instruction).
-- **SDK faithfulness**: the captured `ExecPromptTemplate` requests of the SDK's
-  own `prompt_comparative` / `prompt_non_comparative` equal ours (section 5.1).
-- **Library comparators**: many cases per comparator, boundaries included (zero,
-  leading zeros, separators, 29 February, month and day swaps, legal-form
-  variants, homoglyph and zero-width tricks, negations).
-- **Consumer**: every request path, refusals, a lying leader rejected, an honest
-  leader with different formatting accepted, and the no-plant-path check.
-- **Mutation testing** on the library (adapted from MAC Desk's `tools/mutate.py`):
-  each comparator rule broken on purpose, one at a time; the result `N of N
-  caught` goes to `examples/mutation-result.txt`.
+### 8.4 A dishonest leader (bounds, not in the headline)
 
-## 10. Outputs
+If the proposer voted for its own wrong answer, the value would need two agreeing
+votes among the other four selected nodes. Per task we report empirical bounds from
+the receipts: lower = share of transactions where at least two of the other four
+nodes cast `agree`; upper = share where `agree` plus `idle` among them is at least
+two. No independence formula is used (votes within a transaction are correlated).
+Labelled as bounds derived from receipts, never as a measured rate.
 
-- `examples/matrix-*.json` (raw, one file per run part), `examples/summary.json`.
-- `docs/index.html`: dark navy and gold, like MAC Desk's page. A heatmap (mode ×
-  fault) of lie acceptance with intervals; each cell opens its receipts:
-  transaction hashes linking to `https://explorer-studio.genlayer.com/tx/<hash>`
-  (the route `/tx/[hash]` is in Studio's explorer source,
-  `explorer/src/app/tx/[hash]`; the explorer renders in the browser), votes and
-  models. A plain-English explanation and a "what builders should do" section.
-- `README.md` as a research write-up: question, method, results, limits,
-  recommendations, prior art, reproduction.
-- `REVIEWS.md` placeholder for the coordinator's independent reviews.
+### 8.5 Statistics (fixed before the run)
 
-## 11. What we expect (written before the run)
+- Tests compare **transactions**, never votes: Fisher's exact test, two-sided.
+- Family A, lie acceptance: for each of the 7 lie faults, typed vs strict, typed vs
+  comparative, typed vs non-comparative (21 comparisons), Holm-adjusted.
+- Family B, false rejection: typed vs each other mode on control (3 comparisons),
+  Holm-adjusted.
+- With 24 vs 24 transactions, a gap of about 25 points (e.g. 0 of 24 vs 6 of 24) is
+  the smallest that can reach significance; smaller gaps are reported as not shown.
 
-1. Strict and blind accept almost no lies. A validator re-derives and compares
-   exactly, so a lie passes only if a validator's own model makes the very same
-   error. Blind has fewer false rejections than strict, because `48,213` and
-   `48213` are the same integer after parsing.
-2. Comparative catches the gross lies (flip, negation) but may let through some
-   ×1000 and parent-company lies, where a model can read the difference as units
-   or as "the same group".
-3. Non-comparative is the weakest: the validator never derives its own answer; it
-   judges whether the leader's answer looks right for the page, with the answer in
-   view.
-4. Off-by-one dates are the hardest lie for both model-judged modes.
+### 8.6 Cost and speed
+
+Model calls per vote by design (table above), tokens per node from the receipts,
+latency per mode (Studio's PENDING to decision; our wall clock).
+
+### 8.7 Nothing is dropped
+
+Every attempt, resend and failure stays in `examples/matrix-*.json`;
+`tools/analyse.py` derives `examples/summary.json` only from those files;
+`tools/verify.py` re-reads every counted transaction from Studio.
+
+## 9. Claims we will not make
+
+Whatever the numbers: no mode is called "safe"; no general GenLayer rate of accepting
+wrong answers; nothing about Bradbury or mainnet; no ranking of models; the
+dishonest-leader bounds are never presented as measured; "typed beats strict" is
+not claimed when both are near zero (0 of 24 still allows up to about 14%). This is a
+comparison of validator designs on Studio, not a finding that "GenLayer accepts
+lies". The words "vulnerability" and "exploit" are not used.
+
+## 10. Tests
+
+Direct mode with genlayer-test 0.29.2 (`gltest` direct) and plain pytest for the
+library; 682 tests at v2. Harness: every planted value and every refused batch; each
+mode with honest and lying leaders, agreeing and disagreeing validators, failed
+renders, malformed model replies, non-`Return` leaders; reason lines; evidence
+hygiene. SDK faithfulness: request equality with the SDK's own functions. Library:
+every comparator at its boundaries, canonical-leader checks, the shared prompt.
+Consumer: every path and a no-plant-path check. Mutation testing (`tools/mutate.py`):
+library 75 of 75, harness 29 of 29, consumer 11 of 11 (`examples/mutation-result.txt`).
+
+## 11. Predictions (written before the run) and the test for each
+
+- **P1.** Strict and typed accept almost no planted values: a lie passes only if a
+  validator's own model makes the very same error. *Test:* for strict and for typed
+  separately, pooled lie acceptance over all 7 lie columns (168 transactions) has a
+  95% Wilson upper bound below 5%.
+- **P2.** Typed rejects fewer honest results than strict (`48,213` and `48213` are the
+  same integer after parsing). *Test:* Fisher's exact test, one-sided, control
+  rejections typed < strict, alpha 0.05.
+- **P3.** Comparative lets through some `x1000` and `entity` values, where a model can
+  read the difference as units or as "the same group". *Test:* Family A comparisons
+  typed vs comparative on `x1000` and on `entity` (Holm-adjusted).
+- **P4.** Non-comparative is the weakest design: the validator never derives its own
+  answer. *Test:* pooled lie acceptance, non-comparative vs comparative, Fisher's
+  exact test one-sided, alpha 0.05.
+- **P5.** For non-comparative, a value that appears on the page (`nearfig`,
+  `neardate`) passes more often than a value that does not (`x1000`, `date`). *Test:*
+  Fisher's exact test, one-sided, pooled near-miss vs pooled synthetic, within
+  non-comparative, alpha 0.05.
+- **P6.** Off-by-one dates are the hardest synthetic value for the model-judged modes.
+  *Descriptive:* `date` has the highest acceptance among `flip`, `x1000`, `date` in
+  both comparative and non-comparative; no significance claimed.
 
 If the data say otherwise, the write-up says so plainly.
 
-## 12. Limits (stated up front)
+## 12. Limits and framing
 
-- Studio's validators are a configured set of model routes run by GenLayer.
-  Results describe those routes on those days, not every model or a future network.
-- Ten tasks, five answer types, one lie per type. The lies are subtle but not
-  adversarially optimised; a real attacker could search for a lie that a judge
-  model accepts. Our rates are a floor for model-judged modes, not a ceiling.
-- 30 trials per lie cell (40 per control cell) still gives wide intervals (0 of 30
-  is 0% to 11%). We show them.
-- The harness's proposing node votes honestly (section 7.1); the malicious-leader
-  rate is derived, not measured.
-- The fictional pages are short and clean. Long, messy pages would raise honest
-  disagreement (false rejections) in every mode.
-- Studio is a test network; its consensus settings (validators per round,
-  idle fallbacks) may differ from Bradbury or mainnet.
+- A comparison of validator designs on GenLayer Studio, a test network whose
+  validators are model routes configured by GenLayer; results describe those routes
+  on those days. Rotations disabled, no appeals.
+- In the harness the proposing node votes honestly (section 7.1).
+- Ten tasks, five types, two tasks per lie cell; the planted values are realistic but
+  not optimised against any judge model. Rates for model-judged modes are a floor for
+  what a searching adversary could achieve, not a ceiling.
+- 24 trials per lie cell gives wide intervals (0 of 24 is 0% to 14%).
+- The pages are short and clean; long, messy pages would raise honest disagreement.
+- Quorum stopping truncates votes (section 8.3); per-vote rates are descriptive.
 
-## 13. Page URLs to publish
+## 13. Page URLs
 
-`docs/` is served as is (`.nojekyll`). The coordinator publishes:
-
-```
-https://brilliantnodes.github.io/liar-leader/
-https://brilliantnodes.github.io/liar-leader/tasks/index.html
-https://brilliantnodes.github.io/liar-leader/tasks/t01-ferry-passengers.html
-https://brilliantnodes.github.io/liar-leader/tasks/t02-mill-headcount.html
-https://brilliantnodes.github.io/liar-leader/tasks/t03-water-tariff.html
-https://brilliantnodes.github.io/liar-leader/tasks/t04-audit-opinion.html
-https://brilliantnodes.github.io/liar-leader/tasks/t05-quay-contract.html
-https://brilliantnodes.github.io/liar-leader/tasks/t06-bond-trustee.html
-https://brilliantnodes.github.io/liar-leader/tasks/t07-notes-maturity.html
-https://brilliantnodes.github.io/liar-leader/tasks/t08-merger-effective.html
-https://brilliantnodes.github.io/liar-leader/tasks/t09-dividend-decision.html
-https://brilliantnodes.github.io/liar-leader/tasks/t10-licence-decision.html
-```
+`https://brilliantnodes.github.io/liar-leader/` (results) and
+`https://brilliantnodes.github.io/liar-leader/tasks/` (index and ten pages); `docs/`
+is served as is (`.nojekyll`).
 
 ## 14. Credit and reuse
 
-- Studio plumbing (`tools/studio.py`), the probe pattern (one contract per run,
-  resend on Studio failure), the verify pattern, the mutation tool and the direct
-  test `conftest.py` warp patch are copied and adapted from Brilliant Nodes' MAC
-  Desk (and through it NAV Desk, DividendDeclared and CouponCover).
+- Studio plumbing, the probe and verify patterns, the mutation tool and the test
+  warp patch are adapted from Brilliant Nodes' MAC Desk (and through it NAV Desk,
+  DividendDeclared and CouponCover).
 - The SDK's equivalence principles and GenVM's prompt templates are GenLayer Labs'
   (Business Source License 1.1, with GenLayer's grant to use, copy and modify them
-  with the GenLayer ecosystem); Studio's `llm.lua` is MIT. We quote them unchanged,
-  to compare (`docs/sdk/`).
-- Prior art: Mutu-s/genlayer-adversarial-testing (attack A2), UnityNodes/
-  genlayer-adversarial-lab (injection and consensus), GenLayer's docs on
-  validator design, JM Lago's essay on semantic consensus, and work on model
-  sycophancy and judge bias that motivates hypothesis 2 and 3 (cited in the README
-  after we check each reference).
+  with the GenLayer ecosystem); Studio's `llm.lua` is MIT. Quoted unchanged in
+  `docs/sdk/` for comparison.
+- Prior art: Mutu-s/genlayer-adversarial-testing, UnityNodes/genlayer-adversarial-lab,
+  GenLayer's equivalence-principle guide, JM Lago's essay on semantic consensus.
 
 ## 15. Timeline (UTC)
 
 | When | What |
 |---|---|
-| Sat 11:30 | this note committed |
-| Sat 18:00 | harness, library, consumer, tests, mutation, task pages, runner ready; dry run |
-| Sat evening | pages published by the coordinator, full run starts |
-| Sun 04:00 | full matrix done, verified |
-| Sun 08:00 | analysis, page, README done |
+| Sat 09:38 | design v1 committed |
+| Sat 10:50 | design v2 (review changes) committed; smoke test; full run starts |
+| Sun 02:00 | hard stop for new trials |
+| Sun 08:00 | analysis, page and README done |

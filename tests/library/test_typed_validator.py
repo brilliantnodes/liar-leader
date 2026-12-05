@@ -36,7 +36,6 @@ class VM:
 def vm(monkeypatch):
     v = VM()
     monkeypatch.setattr(L, "_vm", lambda: v)
-    L.LAST["tag"] = ""
     return v
 
 
@@ -144,17 +143,29 @@ def test_consensus_leader_refusal_propagates(vm):
         L.typed_consensus(lambda: "not a number", L.IntExact())
 
 
+def tagged(text, tag="feedfacefeedface"):
+    a = L.Answer(text)
+    a.tag = tag
+    return a
+
+
+def test_answer_is_plain_text_with_a_tag():
+    a = tagged("48213")
+    assert a == "48213" and str(a) == "48213" and format(a) == "48213" and a.tag == "feedfacefeedface" and L.Answer("x").tag == ""
+
+
 def test_reason_lines(vm, capsys):
     c = L.IntExact()
-    L.LAST["tag"] = "feedfacefeedface"
-    L.typed_validator(lambda: "48213", c)(Return("48213"))
-    L.typed_validator(lambda: "48213", c)(Return("48213000"))
-    L.typed_validator(lambda: "48213", c)(Return("48,213"))
-    L.typed_validator(lambda: "48213", c)(UserError("x"))
-    L.typed_validator(lambda: "about 48k", c)(Return("48213"))
+    L.typed_validator(lambda: tagged("48213"), c)(Return("48213"))
+    L.typed_validator(lambda: tagged("48213"), c)(Return("48213000"))
+    L.typed_validator(lambda: tagged("48213"), c)(Return("48,213"))
+    L.typed_validator(lambda: tagged("48213"), c)(UserError("x"))
+    L.typed_validator(lambda: tagged("about 48k"), c)(Return("48213"))
 
     def boom():
-        raise RuntimeError("x")
+        e = RuntimeError("x")
+        e.tag = "feedfacefeedface"
+        raise e
     L.typed_validator(boom, c)(Return("48213"))
     r = reasons(capsys)
     assert r == [
@@ -201,6 +212,15 @@ def test_read_answer_uses_one_render_and_one_prompt(monkeypatch):
         web=types.SimpleNamespace(render=lambda url, mode: seen.setdefault("render", (url, mode)) and "Passengers: 48,213"),
         exec_prompt=lambda prompt: seen.setdefault("prompt", prompt) and '{"answer": "48213"}'))
     monkeypatch.setitem(sys.modules, "genlayer", types.SimpleNamespace(gl=gl))
-    assert L.read_answer("https://x/p.html", "How many?", "digits") == "48213"
+    a = L.read_answer("https://x/p.html", "How many?", "digits")
+    assert a == "48213" and isinstance(a, L.Answer) and a.tag == L.fence("Passengers: 48,213")[0]
     assert seen["render"] == ("https://x/p.html", "text") and "Passengers: 48,213" in seen["prompt"]
-    assert L.LAST["tag"] == L.fence("Passengers: 48,213")[0]
+
+
+def test_read_answer_refusal_carries_the_tag(monkeypatch):
+    gl = types.SimpleNamespace(nondet=types.SimpleNamespace(web=types.SimpleNamespace(render=lambda url, mode: "page"),
+                                                            exec_prompt=lambda prompt: "no json here"))
+    monkeypatch.setitem(sys.modules, "genlayer", types.SimpleNamespace(gl=gl))
+    with pytest.raises(L.Refused) as e:
+        L.read_answer("https://x/p.html", "q", "f")
+    assert e.value.tag == L.fence("page")[0]

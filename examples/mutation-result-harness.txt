@@ -6,7 +6,7 @@ caught    3 nearlabel plants the truth
 caught    4 nearfig plants x10
 caught    5 neardate plants the truth
 caught    6 near-miss may equal the truth
-caught    7 typed leader not canonical in reason line ignored
+caught    7 strict reason line loses the tag
 caught    8 comparative judge verdict misreported
 caught    9 noncomparative input keeps no tag
 caught   10 date ignores the shift sign

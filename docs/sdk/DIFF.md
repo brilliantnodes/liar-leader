@@ -43,7 +43,7 @@ template with the same values, so validators' models see the same prompt.
 
 | SDK v0.2.12 `prompt_comparative` | Harness `run_comparative` | Same? |
 |---|---|---|
-| `fn` (the builder's function) | `derive(t)`: render, clean, fence, ask once, parse `{"answer"}` | the builder's part |
+| `fn` (the builder's function) | `derive(t)`: the library's `read_answer` (render, clean, fence, ask once, parse `{"answer"}`) | the builder's part |
 | leader: `fn()` (via `run_nondet`'s leader) | `leader_fn`: `lie if lie else derive(t)` | **differs on purpose**: the planted lie |
 | `my_res = fn()` | `my_res = derive(t)` | same |
 | `if not isinstance(leaders_res, vm.Return): return False` | `if not isinstance(leaders_res, gl.vm.Return): return False` | same |
@@ -102,6 +102,10 @@ always strings, so the two agree.)
    `prompt_non_comparative` to `run_nondet_default`, raises `TypeError` instead of
    `assert` for a non-string input, and checks the template's answer type. None of
    this changes the request the host receives or the template the model sees.
+
+4. **Reason lines.** Each of our validator functions also writes one line to stderr
+   (`VOTE design=... tag=... vote=...`) saying why it voted as it did. Printing has no
+   effect on the vote or on the request sent to the host.
 
 ## Licence and credit
 
