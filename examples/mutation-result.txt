@@ -1,0 +1,107 @@
+Mutation check of library/blind_validator.py against tests/library/ (tools/mutate.py --target library)
+
+caught    1 NFKC not applied
+caught    2 zero-width and bidi kept
+caught    3 control characters kept
+caught    4 fence strings kept
+caught    5 evidence uncapped
+caught    6 tag not from the text
+caught    7 evidence rules lose the data rule
+caught    8 answer may be a boolean
+caught    9 answer may be empty
+caught   10 answer uncapped
+caught   11 answer field not required
+caught   12 integer: booleans accepted
+caught   13 integer: negative accepted
+caught   14 integer: negative int accepted
+caught   15 integer: mixed separators
+caught   16 integer: dot accepted as separator
+caught   17 integer: grouping unchecked
+caught   18 integer: first group may be long
+caught   19 integer: leading zero accepted
+caught   20 integer: non-ASCII digits
+caught   21 integer: digit cap off
+caught   22 integer: negative zero
+caught   23 integer: sign dropped
+caught   24 integer: unicode minus not read
+caught   25 yes/no: anything truthy is yes
+caught   26 yes/no: true maps to no
+caught   27 label: negation ignored
+caught   28 label: n't ignored
+caught   29 label: 'never' not a negation
+caught   30 label: two labels allowed
+caught   31 label: aliases ignored
+caught   32 label: whole-value match skipped
+caught   33 label: duplicate labels allowed
+caught   34 label: alias may shadow a label
+caught   35 label: substring match
+caught   36 date: day range unchecked
+caught   37 date: leap year every 4
+caught   38 date: 30-day months wrong
+caught   39 date: year window off
+caught   40 date: day-month order swapped
+caught   41 date: weekday not skipped
+caught   42 date: two-digit year accepted
+caught   43 date: month prefix of 2 letters
+caught   44 date: day 0 accepted
+caught   45 date: ordinal suffix not stripped
+caught   46 entity: legal forms not normalised
+caught   47 entity: legal form dropped
+caught   48 entity: '&' not read as 'and'
+caught   49 entity: leading 'the' kept
+caught   50 entity: accents kept
+caught   51 entity: only first word compared
+caught   52 entity: known list ignored
+caught   53 entity: empty name accepted
+caught   54 entity: known duplicates allowed
+caught   55 validator trusts the leader
+caught   56 validator skips the Return check
+caught   57 validator agrees when its own derivation fails
+caught   58 validator looks at the leader first
+caught   59 validator accepts an unparseable leader
+caught   60 leader returns raw text
+caught   61 agree true on refusal
+
+61 of 61 mutants caught
+
+Mutation check of contracts/liar_harness.py against tests/direct/test_harness_faults.py tests/direct/test_harness_modes.py tests/direct/test_sdk_faithful.py (tools/mutate.py --target harness)
+
+caught    1 flip plants the truth
+caught    2 x1000 plants x100
+caught    3 negate plants the label
+caught    4 date ignores the shift sign
+caught    5 fault may not fit the type
+caught    6 lie entity may equal the truth
+caught    7 truth need not be canonical
+caught    8 http URLs allowed
+caught    9 strict validator trusts the leader
+caught   10 strict validator agrees on its own failure
+caught   11 comparative skips the template
+caught   12 comparative swaps the answers
+caught   13 comparative accepts a non-bool verdict
+caught   14 comparative principle changed
+caught   15 noncomparative validator gets the leader's input
+caught   16 noncomparative template name changed
+caught   17 noncomparative criteria loosened
+caught   18 blind leader returns raw text
+caught   19 page not fenced
+caught   20 lying leader computes
+caught   21 trials not capped
+
+21 of 21 mutants caught
+
+Mutation check of contracts/example_consumer.py against tests/direct/test_consumer.py (tools/mutate.py --target consumer)
+
+caught    1 anyone declares fields
+caught    2 duplicate field ids
+caught    3 non-https pages
+caught    4 known names ignored
+caught    5 history not kept
+caught    6 history uncapped
+caught    7 labels on any type
+caught    8 desk uncapped
+caught    9 read bypasses the blind validator
+caught   10 field id may hold any character
+
+10 of 10 mutants caught
+

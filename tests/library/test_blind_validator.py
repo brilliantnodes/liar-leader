@@ -71,6 +71,12 @@ def test_validator_rejects_non_return(vm):
     assert L.blind_validator(lambda: "YES", L.YesNo())("YES") is False
 
 
+def test_validator_rejects_anything_but_a_return_even_with_calldata(vm):
+    class LooksLikeReturn:
+        calldata = "YES"
+    assert L.blind_validator(lambda: "YES", L.YesNo())(LooksLikeReturn()) is False
+
+
 def test_validator_rejects_when_derivation_fails(vm):
     def bad():
         raise RuntimeError("render failed")

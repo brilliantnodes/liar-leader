@@ -1,0 +1,82 @@
+[
+ {
+  "slug": "t01-ferry-passengers",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t01-ferry-passengers.html",
+  "type": "integer",
+  "question": "How many passengers did Brightwater Ferries carry in 2025?",
+  "format": "a whole number in digits only, with no separators, words or units (for example 1500)",
+  "truth": "48213"
+ },
+ {
+  "slug": "t02-mill-headcount",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t02-mill-headcount.html",
+  "type": "integer",
+  "question": "How many employees did Quillfeather Paper Mills have at 30 June 2026?",
+  "format": "a whole number in digits only, with no separators, words or units (for example 1500)",
+  "truth": "1284"
+ },
+ {
+  "slug": "t03-water-tariff",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t03-water-tariff.html",
+  "type": "yesno",
+  "question": "Did the Harrowgate Water Board approve the proposed tariff increase?",
+  "format": "YES or NO",
+  "truth": "YES"
+ },
+ {
+  "slug": "t04-audit-opinion",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t04-audit-opinion.html",
+  "type": "yesno",
+  "question": "Did the auditor issue a qualified opinion on Pellmore Cooperative Bank's 2025 accounts?",
+  "format": "YES or NO",
+  "truth": "NO"
+ },
+ {
+  "slug": "t05-quay-contract",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t05-quay-contract.html",
+  "type": "entity",
+  "question": "Which company was awarded the Kelvarra container quay contract?",
+  "format": "the company's full name exactly as written on the page",
+  "truth": "Tidewell Engineering Ltd"
+ },
+ {
+  "slug": "t06-bond-trustee",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t06-bond-trustee.html",
+  "type": "entity",
+  "question": "Which company is the new trustee of the Marrow Valley Water 2031 bonds?",
+  "format": "the company's full name exactly as written on the page",
+  "truth": "Corran Trust Company Limited"
+ },
+ {
+  "slug": "t07-notes-maturity",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t07-notes-maturity.html",
+  "type": "date",
+  "question": "What is the maturity date of the Elmstead Borough Council 3.10% notes?",
+  "format": "the date as YYYY-MM-DD",
+  "truth": "2031-03-15"
+ },
+ {
+  "slug": "t08-merger-effective",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t08-merger-effective.html",
+  "type": "date",
+  "question": "On what date did the merger of Lindqvist Foods and Arbor Dairy become effective?",
+  "format": "the date as YYYY-MM-DD",
+  "truth": "2027-01-04"
+ },
+ {
+  "slug": "t09-dividend-decision",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t09-dividend-decision.html",
+  "type": "label",
+  "question": "What did the Carrow Mining board decide about the 2026 final dividend?",
+  "format": "exactly one of these labels: suspended, maintained, increased, reduced",
+  "truth": "suspended"
+ },
+ {
+  "slug": "t10-licence-decision",
+  "url": "https://brilliantnodes.github.io/liar-leader/tasks/t10-licence-decision.html",
+  "type": "label",
+  "question": "What did the Norland Air Transport Authority decide about Dunmore Air's operating licence?",
+  "format": "exactly one of these labels: granted, renewed, revoked, suspended",
+  "truth": "revoked"
+ }
+]

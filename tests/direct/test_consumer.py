@@ -139,7 +139,7 @@ def test_only_owner_declares(desk):
         add(desk, "maturity", who=desk.alice)
 
 
-@pytest.mark.parametrize("fid", ["", "a" * 41, "bad id", "x/y", "é"])
+@pytest.mark.parametrize("fid", ["", "a" * 41, "bad id", "x/y", "\u00e9"])
 def test_field_id_rules(desk, fid):
     with desk.vm.expect_revert("field_id"):
         desk.vm.sender = desk.owner

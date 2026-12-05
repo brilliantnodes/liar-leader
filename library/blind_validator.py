@@ -43,8 +43,8 @@ class Refused(ValueError):
     """A value the comparator will not vouch for. Treated as disagreement."""
 
 
-ZERO_WIDTH = ("​", "‌", "‍", "⁠", "﻿", "­", "᠎", "͏")
-BIDI = ("‎", "‏", "؜", "‪", "‫", "‬", "‭", "‮", "⁦", "⁧", "⁨", "⁩")
+ZERO_WIDTH = ("\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u00ad", "\u180e", "\u034f")
+BIDI = ("\u200e", "\u200f", "\u061c", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069")
 FENCE_OPEN, FENCE_CLOSE = "<<<", ">>>"
 MAX_EVIDENCE = 20000
 MAX_ANSWER = 200
@@ -123,7 +123,7 @@ def _text(v) -> str:
 def _words(s: str) -> list:
     """Lower-case words: letters and digits kept, an apostrophe inside a word kept, all else a gap."""
     out, cur = [], []
-    s = s.casefold().replace("’", "'").replace("‘", "'")
+    s = s.casefold().replace("\u2019", "'").replace("\u2018", "'")
     for i, c in enumerate(s):
         if c.isalnum() or (c == "'" and cur and i + 1 < len(s) and s[i + 1].isalnum()):
             cur.append(c)
@@ -176,7 +176,7 @@ class IntExact(Comparator):
             if len(str(abs(v))) > self.max_digits:
                 raise Refused("too many digits")
             return v
-        s = _text(v).replace("−", "-")
+        s = _text(v).replace("\u2212", "-")
         neg = s.startswith("-")
         if neg:
             if not self.allow_negative:
@@ -262,7 +262,7 @@ WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 def _month(w: str) -> int:
     w = w.rstrip(".")
     for i, m in enumerate(MONTHS):
-        if w == m or (len(w) >= 3 and (w == m[:3] or (m == "september" and w == "sept"))):
+        if w == m or w == m[:3] or (m == "september" and w == "sept"):
             return i + 1
     return 0
 
@@ -300,8 +300,6 @@ class DateExact(Comparator):
         s = _text(v)
         if len(s) == 10 and s[4] == "-" and s[7] == "-" and (s[:4] + s[5:7] + s[8:]).isdigit() and s.isascii():
             return self._check(int(s[:4]), int(s[5:7]), int(s[8:]))
-        if any(c in s for c in "/\\") or (s.replace(".", "").replace("-", "").isdigit()):
-            raise Refused("ambiguous numeric date")
         ws = [w for w in s.casefold().replace(",", " ").split() if w]
         if ws and ws[0].rstrip(".") in WEEKDAYS or (ws and len(ws[0]) >= 3 and any(ws[0].rstrip(".") == d[:3] for d in WEEKDAYS)):
             ws = ws[1:]

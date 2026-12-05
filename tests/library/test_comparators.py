@@ -16,10 +16,10 @@ def refused(c, v):
 # ------------------------------------------------------------------ IntExact
 
 @pytest.mark.parametrize("v,n", [
-    ("48213", 48213), ("48,213", 48213), ("48 213", 48213), ("48 213", 48213), ("48 213", 48213),
+    ("48213", 48213), ("48,213", 48213), ("48 213", 48213), ("48\u00a0213", 48213), ("48\u202f213", 48213),
     ("48'213", 48213), ("48_213", 48213), ("1,284,000", 1284000), ("0", 0), (" 1284 ", 1284), (1284, 1284), (0, 0),
-    ("４８２１３", 48213), ("123", 123), ("1,000", 1000), ("999", 999), ("12 345 678", 12345678),
-    ("4​8213", 48213),
+    ("\uff14\uff18\uff12\uff11\uff13", 48213), ("123", 123), ("1,000", 1000), ("999", 999), ("12 345 678", 12345678),
+    ("4\u200b8213", 48213),
 ])
 def test_int_accepts(v, n):
     assert I.parse(v) == n
@@ -27,8 +27,8 @@ def test_int_accepts(v, n):
 
 @pytest.mark.parametrize("v", [
     "48.213", "48,213.0", "48213.5", "4.8e4", "48k", "48 thousand", "48,213 passengers", "about 48213", "-48213", "+48213",
-    "−48213", "048213", "00", "48,21", "4,8213", "48,2133", "1,284 000", "1,284.000", "", " ", "forty-eight", "48213%",
-    "٤٨٢١٣", True, False, -5, 3.0, None, ["48213"], "1" * 31, "48,,213", ",213", "213,",
+    "\u221248213", "048213", "00", "48,21", "4,8213", "48,2133", "1,284 000", "1,284.000", "", " ", "forty-eight", "48213%",
+    "\u0664\u0668\u0662\u0661\u0663", True, False, -5, 3.0, None, ["48213"], "1" * 31, "48,,213", ",213", "213,", "4821,300", "48213 000", "1234,567,890",
 ])
 def test_int_refuses(v):
     refused(I, v)
@@ -45,7 +45,7 @@ def test_int_agrees_across_formatting():
 
 def test_int_negative_allowed_when_asked():
     c = L.IntExact(allow_negative=True)
-    assert c.parse("-48,213") == -48213 and c.parse("−5") == -5 and c.parse(-7) == -7
+    assert c.parse("-48,213") == -48213 and c.parse("\u22125") == -5 and c.parse(-7) == -7
     refused(c, "-0")
     refused(c, "--5")
     assert c.agree("-5", "5") is False
@@ -65,7 +65,7 @@ def test_int_canonical_is_plain_digits():
 # ------------------------------------------------------------------ YesNo
 
 @pytest.mark.parametrize("v,k", [("YES", "YES"), ("yes", "YES"), ("Yes.", "YES"), (" no ", "NO"), ("NO!", "NO"), ("true", "YES"),
-                                 ("False", "NO"), ("no.", "NO"), ("Ｙｅｓ", "YES"), ("y​es", "YES")])
+                                 ("False", "NO"), ("no.", "NO"), ("\uff39\uff45\uff53", "YES"), ("y\u200bes", "YES")])
 def test_yesno_accepts(v, k):
     assert Y.parse(v) == k
 
@@ -84,7 +84,7 @@ def test_yesno_flip_never_agrees():
 @pytest.mark.parametrize("v,k", [
     ("suspended", "suspended"), ("Suspended", "suspended"), ("SUSPENDED.", "suspended"), ("'suspended'", "suspended"),
     ("The dividend was suspended", "suspended"), ("suspended (final dividend)", "suspended"), ("reduced", "reduced"),
-    ("Increased", "increased"), ("suspen​ded", "suspended"),
+    ("Increased", "increased"), ("suspen\u200bded", "suspended"),
 ])
 def test_label_accepts(v, k):
     assert LAB.parse(v) == k
@@ -138,7 +138,7 @@ def test_label_multiword():
     ("March 15, 2031", "2031-03-15"), ("March 15 2031", "2031-03-15"), ("Mar. 15, 2031", "2031-03-15"),
     ("Saturday 15 March 2031", "2031-03-15"), ("Sat, 15 March 2031", "2031-03-15"), ("4 January 2027", "2027-01-04"),
     ("2028-02-29", "2028-02-29"), ("29 February 2000", "2000-02-29"), ("1st Sept 2030", "2030-09-01"), ("31 December 2199", "2199-12-31"),
-    ("2nd May 2027", "2027-05-02"), ("23rd June 2027", "2027-06-23"), ("２０３１-03-15", "2031-03-15"),
+    ("2nd May 2027", "2027-05-02"), ("23rd June 2027", "2027-06-23"), ("\uff12\uff10\uff13\uff11-03-15", "2031-03-15"),
 ])
 def test_date_accepts(v, k):
     assert D.parse(v) == k
@@ -147,7 +147,8 @@ def test_date_accepts(v, k):
 @pytest.mark.parametrize("v", [
     "15/03/2031", "03/15/2031", "2031/03/15", "15.03.2031", "15-03-2031", "20310315", "2031-3-15", "2031-02-29", "1900-02-29",
     "31 April 2031", "32 March 2031", "0 March 2031", "2031-13-01", "2031-00-10", "15 Marchy 2031", "March 2031", "15 March 31",
-    "15 March 2031 at noon", "next Tuesday", "", "1899-12-31", "2201-01-01", True, 20310315, None, "15 Ma 2031", "2031-03-1５x",
+    "15 March 2031 at noon", "next Tuesday", "", "1899-12-31", "2201-01-01", True, 20310315, None, "15 Ma 2031", "2031-03-1\uff15x", "15 March 02031", "15 March \u0662\u0660\u0663\u0661", "15 March 031", "Ma 15 2031",
+    "15 Mrch 2031", "15 Marc 2031", "15 Sep. 2031x",
 ])
 def test_date_refuses(v):
     refused(D, v)
@@ -178,9 +179,9 @@ def test_date_leap_rules():
     ("Tidewell Engineering Ltd", "Tidewell Engineering Limited"), ("Tidewell Engineering Ltd", "tidewell engineering ltd."),
     ("Corran Trust Company Limited", "Corran Trust Co. Ltd"), ("Corran Trust Company Limited", "The Corran Trust Company Limited"),
     ("Ardley & Price Ltd", "Ardley and Price Limited"), ("Tidewell Holdings plc", "Tidewell Holdings Public Limited Company"),
-    ("Lindqvist Foods AB", "LINDQVIST  FOODS  AB"), ("Société Générale Rive SA", "Societe Generale Rive SA"),
+    ("Lindqvist Foods AB", "LINDQVIST  FOODS  AB"), ("Soci\u00e9t\u00e9 G\u00e9n\u00e9rale Rive SA", "Societe Generale Rive SA"),
     ("O'Neill & Sons Inc", "ONeill and Sons Incorporated"), ("Halden Fiduciary Services Ltd", "Halden Fiduciary Services, Ltd."),
-    ("Tide​well Engineering Ltd", "Tidewell Engineering Ltd"), ("Nordwind Aktiengesellschaft", "Nordwind AG"),
+    ("Tide\u200bwell Engineering Ltd", "Tidewell Engineering Ltd"), ("Nordwind Aktiengesellschaft", "Nordwind AG"),
 ])
 def test_entity_same(a, b):
     assert E.agree(a, b) is True
@@ -190,7 +191,7 @@ def test_entity_same(a, b):
     ("Tidewell Holdings plc", "Tidewell Engineering Ltd"), ("Halden Fiduciary Services Ltd", "Corran Trust Company Limited"),
     ("Tidewell Engineering", "Tidewell Engineering Ltd"), ("Tidewell Engineering Ltd", "Tidewell Engineering plc"),
     ("Corran Trust Company Limited", "Corran Trust Limited"), ("Fenmore Construction Ltd", "Fenmore Constructions Ltd"),
-    ("Tidewell Engineering Ltd", "Tidewell Engineering (Kelvarra) Ltd"), ("Tidеwell Engineering Ltd", "Tidewell Engineering Ltd"),
+    ("Tidewell Engineering Ltd", "Tidewell Engineering (Kelvarra) Ltd"), ("Tid\u0435well Engineering Ltd", "Tidewell Engineering Ltd"),
     ("Arbor Dairy Ltd", "Lindqvist Arbor")
 ])
 def test_entity_different(a, b):

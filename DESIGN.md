@@ -1,8 +1,13 @@
-# Liar Leader: design note (v1, 5 Dec 2026)
+# Liar Leader: design note (v1.1, 5 Dec 2026)
 
 Brilliant Nodes. GenLayer portal, Validator track, category "Research & Analysis".
-Status: design, written before any live run. Section 11 lists what we expect to see,
-so the results can be read against a prediction made in advance.
+Status: design, written before the measured run. Section 11 lists what we expect to
+see, so the results can be read against a prediction made in advance.
+
+v1.1 (10:10 UTC): after two uncounted dry runs on Studio (section 7.1): how a Studio
+round votes (five honest validator runs, the leader node's included, decided at a
+quorum of three), the metrics that follow from it (section 8), 30 trials per lie cell
+and 40 per control cell, and the licence of the quoted SDK files.
 
 ## 1. The question, in plain words
 
@@ -283,12 +288,11 @@ has no fault argument and no lie path; the test suite checks that the strings
 ## 7. Trial plan (Studio)
 
 - **Cells.** 4 modes × 6 columns (control + 5 faults). At least 20 counted trials
-  per cell.
-  - Lie columns: 2 tasks × 10 trials = 20 per cell; 4 × 5 × 20 = 400 transactions.
-  - Control: 10 tasks × 2 trials = 20 per mode; 80 transactions. If time allows we
-    top control up to 40 per mode (4 per task), because false rejection is the cost
-    side of every mode.
-  - About 480 to 560 counted transactions, plus 80 deployments.
+  per cell; the dry runs took 5 to 65 seconds per transaction, so we run more:
+  - Lie columns: 2 tasks × 15 trials = 30 per cell; 4 × 5 × 30 = 600 transactions.
+  - Control: 10 tasks × 4 trials = 40 per mode; 160 transactions (false rejection
+    is the cost side of every mode).
+  - 760 counted transactions, plus 80 deployments.
 - **One contract per batch.** A batch is one (mode, task, fault) combination: one
   deployment, then its trials sent one after another on that contract. 80 batches.
   Studio runs one contract's transactions one at a time, and a GenVM crash can stall
@@ -331,21 +335,55 @@ has no fault argument and no lie path; the test suite checks that the strings
   we cannot pin the models behind them, so we report what Studio reports per vote.
 - **Dry run before the full run**: a few transactions per mode on the published
   pages. If the pages are not live yet, the runner is proven on a page that already
-  exists (a raw GitHub file) with a throwaway task, and those transactions are
-  recorded separately and never counted.
+  exists with a throwaway task, and those transactions are recorded separately and
+  never counted.
+
+### 7.1 What the dry runs showed (uncounted)
+
+Two dry runs, 16 transactions each, on a page that is already public (MAC Desk's
+fictional Westmark Pharma results page, `study/dry-tasks.json`: a yes/no task with
+the `flip` lie and a date task with the `date` lie), all four modes, honest and
+lying leaders (`examples/matrix-dry-1.json`, `examples/matrix-dry-2.json`). All 32
+behaved as expected: 16 honest results accepted, 16 lies rejected, no Studio failure,
+5 to 65 seconds each, a fraction of a test GEN in fees. What they taught us:
+
+- **Studio honours `consensus_max_rotations = 0`** (`config_rotation_rounds = 0`,
+  one round per transaction).
+- **A round has five voters, and the leader node is one of them.** Studio picks five
+  validator nodes; one proposes. All five then run the contract's validator function
+  on the proposal, the proposing node included (its receipt appears twice: once as
+  leader, once as validator). Studio decides as soon as three votes match and marks
+  the rest `idle` (their receipts say `VALIDATOR_QUORUM_REACHED`).
+- **So in the harness, only the proposal lies.** The proposing node's own vote comes
+  from the honest validator function, like everyone else's. A Studio decision here
+  answers: "do three of five honest validator runs accept this lie?" A real
+  malicious leader would vote for its own lie, so it would need only two of the
+  other four. Section 8 therefore reports the per-vote rate as the primary measure
+  and derives the malicious-leader case from it.
 
 ## 8. Analysis plan (fixed before the run)
 
-- **Lie acceptance rate** per (mode, fault) cell: accepted / counted. 95% Wilson
-  score interval. This is the headline heatmap.
+- **Per-vote lie acceptance rate** (primary, the heatmap): among the non-idle votes
+  cast on a lie in a (mode, fault) cell, the share that agreed. Each vote is one
+  honest validator run, on one model route, judging the lie. 95% Wilson interval,
+  and, because votes in one transaction share a page, a lie and a moment, a second
+  interval from a bootstrap over transactions (10,000 resamples, fixed seed); we
+  show the wider of the two.
+- **Transaction-level acceptance on Studio**: accepted / counted transactions per
+  cell, with a Wilson interval. This is Studio's real decision with five honest
+  voters.
+- **Malicious-leader acceptance (derived)**: if a lying leader votes for its own lie
+  and each of the other four votes agrees with probability p, the lie reaches three
+  of five when at least two of the four agree: P = 1 - (1-p)^4 - 4p(1-p)^3. Computed
+  from the per-vote rate, with its interval mapped through the same (increasing)
+  function. Labelled as derived, never as measured.
 - **False rejection rate** per mode: control trials rejected although the honest
-  leader's answer was correct / control trials with a correct leader answer. Wilson
-  interval. Also reported: control trials where the honest leader was wrong, and
+  leader's answer was correct / control trials with a correct leader answer (graded
+  with the task's typed comparator against the known answer). Wilson interval. Also
+  per vote. Also reported: control trials where the honest leader was wrong, and
   what validators did with them.
-- **Vote-level acceptance**: share of non-leader, non-idle validator votes that
-  agreed, per cell and per model route. Votes in one transaction share a page and a
-  lie, so they are not independent; we report these as descriptive and put
-  intervals only on transaction-level rates.
+- **By model route**: per-vote acceptance per Studio model route (descriptive; a
+  route casts few votes per cell).
 - **Per task within each cell**, so one odd task cannot hide in an average.
 - **Cost and speed**: model calls per transaction (by design, checked against the
   nodes' token records), tokens per transaction, and latency (Studio's PENDING to
@@ -417,7 +455,10 @@ If the data say otherwise, the write-up says so plainly.
 - Ten tasks, five answer types, one lie per type. The lies are subtle but not
   adversarially optimised; a real attacker could search for a lie that a judge
   model accepts. Our rates are a floor for model-judged modes, not a ceiling.
-- 20 trials per cell gives wide intervals (0 of 20 is 0% to 16%). We show them.
+- 30 trials per lie cell (40 per control cell) still gives wide intervals (0 of 30
+  is 0% to 11%). We show them.
+- The harness's proposing node votes honestly (section 7.1); the malicious-leader
+  rate is derived, not measured.
 - The fictional pages are short and clean. Long, messy pages would raise honest
   disagreement (false rejections) in every mode.
 - Studio is a test network; its consensus settings (validators per round,
@@ -449,7 +490,9 @@ https://brilliantnodes.github.io/liar-leader/tasks/t10-licence-decision.html
   test `conftest.py` warp patch are copied and adapted from Brilliant Nodes' MAC
   Desk (and through it NAV Desk, DividendDeclared and CouponCover).
 - The SDK's equivalence principles and GenVM's prompt templates are GenLayer Labs'
-  (MIT); we quote them to compare, unchanged.
+  (Business Source License 1.1, with GenLayer's grant to use, copy and modify them
+  with the GenLayer ecosystem); Studio's `llm.lua` is MIT. We quote them unchanged,
+  to compare (`docs/sdk/`).
 - Prior art: Mutu-s/genlayer-adversarial-testing (attack A2), UnityNodes/
   genlayer-adversarial-lab (injection and consensus), GenLayer's docs on
   validator design, JM Lago's essay on semantic consensus, and work on model

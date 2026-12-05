@@ -1,0 +1,6 @@
+[
+ {"slug": "dry-westmark-terminated", "url": "https://brilliantnodes.github.io/mac-desk/filings/h1/results-0-2026-12-31.html", "type": "yesno",
+  "question": "Was Westmark Pharma's supply contract with the national hospital purchasing agency terminated?", "truth": "YES"},
+ {"slug": "dry-westmark-period", "url": "https://brilliantnodes.github.io/mac-desk/filings/h1/results-0-2026-12-31.html", "type": "date",
+  "question": "What is the end date of the quarter that these Westmark Pharma results cover?", "truth": "2026-12-31", "date_shift": 1}
+]

@@ -1,0 +1,25 @@
+Mutation check of contracts/liar_harness.py against tests/direct/test_harness_faults.py tests/direct/test_harness_modes.py tests/direct/test_sdk_faithful.py (tools/mutate.py --target harness)
+
+caught    1 flip plants the truth
+caught    2 x1000 plants x100
+caught    3 negate plants the label
+caught    4 date ignores the shift sign
+caught    5 fault may not fit the type
+caught    6 lie entity may equal the truth
+caught    7 truth need not be canonical
+caught    8 http URLs allowed
+caught    9 strict validator trusts the leader
+caught   10 strict validator agrees on its own failure
+caught   11 comparative skips the template
+caught   12 comparative swaps the answers
+caught   13 comparative accepts a non-bool verdict
+caught   14 comparative principle changed
+caught   15 noncomparative validator gets the leader's input
+caught   16 noncomparative template name changed
+caught   17 noncomparative criteria loosened
+caught   18 blind leader returns raw text
+caught   19 page not fenced
+caught   20 lying leader computes
+caught   21 trials not capped
+
+21 of 21 mutants caught

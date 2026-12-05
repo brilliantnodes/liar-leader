@@ -1,0 +1,14 @@
+Mutation check of contracts/example_consumer.py against tests/direct/test_consumer.py (tools/mutate.py --target consumer)
+
+caught    1 anyone declares fields
+caught    2 duplicate field ids
+caught    3 non-https pages
+caught    4 known names ignored
+caught    5 history not kept
+caught    6 history uncapped
+caught    7 labels on any type
+caught    8 desk uncapped
+caught    9 read bypasses the blind validator
+caught   10 field id may hold any character
+
+10 of 10 mutants caught
