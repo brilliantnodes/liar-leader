@@ -409,3 +409,29 @@ def test_reason_lines_typed(direct_vm, direct_deploy, capsys):
     assert vote_lines(capsys) == [f"VOTE design=typed tag={tag} derive=ok leader=canonical cmp=differ vote=disagree",
                                   f"VOTE design=typed tag={tag} derive=ok leader=canonical cmp=equal vote=agree",
                                   f"VOTE design=typed tag={tag} derive=ok leader=not_canonical vote=disagree"]
+
+
+# ------------------------------------------------------------------ a task's own principle (optional part B)
+
+TOL = "Both outputs must state numbers that differ by no more than 10%."
+
+
+def test_task_principle_reaches_the_comparative_template(direct_vm, direct_deploy):
+    t = BY_SLUG["t01-ferry-passengers"]
+    s = dict(spec(t), principle=TOL)
+    c = direct_deploy(HARNESS, "comparative", "nearfig", json.dumps(s))
+    host = Host()
+    direct_vm._gl_call_hook = host
+    assert c.trial()["result"] == "45907" and c.config()["task"]["principle"] == TOL
+    mock_page(direct_vm, t)
+    mock_answer(direct_vm, "48213")
+    host.reply = lambda p: True
+    assert direct_vm.run_validator() is True
+    assert host.requests[-1]["principle"] == TOL and host.requests[-1]["leader_answer"] == "45907"
+
+
+@pytest.mark.parametrize("bad", ["", "   ", 7, "x" * 301])
+def test_task_principle_checked(direct_vm, direct_deploy, bad):
+    s = dict(spec(BY_SLUG["t01-ferry-passengers"]), principle=bad)
+    with direct_vm.expect_revert("task.principle"):
+        direct_deploy(HARNESS, "comparative", "none", json.dumps(s))

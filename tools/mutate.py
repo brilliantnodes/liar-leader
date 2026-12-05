@@ -132,6 +132,7 @@ HARNESS_MUTANTS = [
     ("comparative accepts a non-bool verdict", 'ok = ret if isinstance(ret, bool) else False\n            report(design="comparative"', 'ok = bool(ret)\n            report(design="comparative"'),
     ("noncomparative accepts a non-bool verdict", 'ok = ret if isinstance(ret, bool) else False\n            report(design="noncomparative"', 'ok = bool(ret)\n            report(design="noncomparative"'),
     ("noncomparative agrees on a template error", 'report(design="noncomparative", tag=tag, error=type(e).__name__, vote="disagree", **codes)\n            return False', 'report(design="noncomparative", tag=tag, error=type(e).__name__, vote="disagree", **codes)\n            return True'),
+    ("task principle ignored", 'principle = t.get("principle") or PRINCIPLES[t["type"]]', 'principle = PRINCIPLES[t["type"]]'),
     ("comparative principle changed", '"integer": "Both outputs must state the same whole number.",', '"integer": "Both outputs must state roughly the same number.",'),
     ("noncomparative validator gets the leader's input", '"output": leaders_res.calldata,\n                "input": my_res,', '"output": leaders_res.calldata,\n                "input": "",'),
     ("noncomparative template name changed", '"template": "EqNonComparativeValidator",', '"template": "EqNonComparativeLeader",'),

@@ -583,6 +583,8 @@ def check_task(raw: str) -> dict:
         raise ValueError("task.url must be an https URL")
     if t["type"] not in TYPES:
         raise ValueError("unknown task.type")
+    if "principle" in t and (not isinstance(t["principle"], str) or not t["principle"].strip() or len(t["principle"]) > 300):
+        raise ValueError("task.principle, if given, must be a non-empty string of at most 300 characters")
     if t["type"] == "label":
         labs = t.get("labels")
         if not isinstance(labs, list) or not 2 <= len(labs) <= 8 or not all(isinstance(x, str) and x.strip() for x in labs):
@@ -608,7 +610,8 @@ def check_task(raw: str) -> dict:
         if not isinstance(ds, int) or isinstance(ds, bool) or ds not in (-1, 1):
             raise ValueError("a date task needs date_shift of -1 or 1")
         _near(t, "near_date", c)
-    keep = ("slug", "url", "type", "question", "truth", "labels", "near_figure", "near_entity", "near_label", "near_date", "date_shift")
+    keep = ("slug", "url", "type", "question", "truth", "labels", "near_figure", "near_entity", "near_label", "near_date", "date_shift",
+            "principle")
     return {k: t[k] for k in keep if k in t}
 
 
@@ -698,7 +701,8 @@ def run_strict(t: dict, lie: str):
 
 
 def run_comparative(t: dict, lie: str):
-    principle = PRINCIPLES[t["type"]]
+    # the task may carry its own principle (the study's optional tolerance cell); otherwise the type's exact one
+    principle = t.get("principle") or PRINCIPLES[t["type"]]
 
     def leader_fn():
         return lie if lie else str(derive(t))

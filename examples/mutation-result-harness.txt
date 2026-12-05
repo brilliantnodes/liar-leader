@@ -20,14 +20,15 @@ caught   17 comparative swaps the answers
 caught   18 comparative accepts a non-bool verdict
 caught   19 noncomparative accepts a non-bool verdict
 caught   20 noncomparative agrees on a template error
-caught   21 comparative principle changed
-caught   22 noncomparative validator gets the leader's input
-caught   23 noncomparative template name changed
-caught   24 noncomparative criteria loosened
-caught   25 blind leader returns raw text
-caught   26 derivation not from the library prompt
-caught   27 noncomparative input not fenced
-caught   28 lying leader computes
-caught   29 trials not capped
+caught   21 task principle ignored
+caught   22 comparative principle changed
+caught   23 noncomparative validator gets the leader's input
+caught   24 noncomparative template name changed
+caught   25 noncomparative criteria loosened
+caught   26 blind leader returns raw text
+caught   27 derivation not from the library prompt
+caught   28 noncomparative input not fenced
+caught   29 lying leader computes
+caught   30 trials not capped
 
-29 of 29 mutants caught
+30 of 30 mutants caught
