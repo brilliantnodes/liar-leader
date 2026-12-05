@@ -88,6 +88,17 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
 <section id="results">
   <h2>Results</h2>
   <p class="sub" id="run-line">Loading the recorded run…</p>
+  <div class="card" style="margin-top:14px">
+    <h3>What we found</h3>
+    <ol>
+      <li><b>No design let a planted wrong answer through on these pages.</b> 0 of 672 transactions accepted the planted value: 0 of 168 per design (95% upper bound 2.2%), 0 of 24 per cell (upper bound 14%).</li>
+      <li><b>No design rejected an honest answer.</b> 320 of 320 honest proposals accepted, all graded correct (0 of 80 rejected per design; upper bound 4.6%).</li>
+      <li><b>Individual votes almost never agreed with a wrong answer:</b> 2 of 2,016 judged votes on planted values, both from one model route (grok-4.3): an off-by-one date judged by the comparative template and a flipped verdict judged by the non-comparative template. The other votes in both rounds rejected.</li>
+      <li><b>The designs differed in cost, not outcome.</b> Median tokens per transaction: typed 1,308, strict 1,347, non-comparative 2,437, comparative 2,624 (two model calls per vote).</li>
+      <li><b>The principle decides what "wrong" means.</b> With the principle "differ by no more than 10%" (part B), the comparative template accepted last year's figure in 23 of 24 transactions, correct by that principle, and still rejected the ×1000 figure in 24 of 24.</li>
+    </ol>
+    <p class="small">So the five predictions that expected differences between designs were not supported; only P1 (strict and typed accept almost nothing) was. With zero on both sides, no ranking of designs is claimed. This is a result about clean pages and exact principles on Studio's model routes, not a guarantee.</p>
+  </div>
 
   <h3 style="margin-top:22px">How often was the planted wrong answer accepted?</h3>
   <p class="small">Share of transactions in which Studio accepted the planted value (three of five validator votes agreed). Each cell is two pages; click a cell for the per-page rates, the honest control beside it, every vote and every transaction. 95% intervals in brackets.</p>
@@ -109,6 +120,10 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
   <p class="small">Typed re-derive against each other design, per kind of wrong answer. With 24 against 24 transactions, only gaps of about 25 points or more can show.</p>
   <div class="card" style="overflow-x:auto"><table id="tests"></table></div>
 
+  <h3 style="margin-top:30px">Part B: when the principle allows a difference</h3>
+  <p class="small">Optional cell fixed in the design before the run: the comparative template with the principle "Both outputs must state numbers that differ by no more than 10%." on the two integer pages. Here accepting last year's figure (2.6% and 4.8% away) is correct; accepting the ×1000 figure is not. Reported separately, never pooled.</p>
+  <div class="card" style="overflow-x:auto"><table id="partb"></table></div>
+
   <h3 style="margin-top:30px">Which models cast the votes</h3>
   <p class="small">Studio decides at three matching votes and the slower nodes go idle, so cast votes lean towards fast models. Routes serving the same model are merged.</p>
   <div class="card" style="overflow-x:auto"><table id="models"></table></div>
@@ -118,11 +133,12 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
   <h2>What builders should do</h2>
   <div class="card advice" id="advice">
     <ol>
-      <li><b>Re-derive in every validator, then compare values, not prose.</b> Every design that recomputed the answer independently and compared it exactly (strict, typed) is where the guarantee lives in code rather than in a model's judgment.</li>
-      <li><b>Compare typed values.</b> Parse both answers into the type the contract needs (an integer, a date, a label from a fixed list, a canonical company name) and compare those. It keeps exactness and drops honest disagreements over formatting.</li>
+      <li><b>If the answer has a type, compare it in code.</b> Here strict and typed re-derivation caught every planted value, as the template-judged designs did, at about half the tokens of the comparative template, and their guarantee is written in code rather than in a model's judgment.</li>
+      <li><b>Compare typed values.</b> Parse both answers into the type the contract needs (an integer, a date, a label from a fixed list, a canonical company name) and compare those. It keeps exactness and absorbs formatting differences an exact string comparison would reject (none occurred here, because the models followed the "digits only" and "YYYY-MM-DD" formats).</li>
       <li><b>Accept only a canonical leader value.</b> Store what the validators actually checked. A leader that adds text to a valid answer should be rejected, not parsed leniently.</li>
-      <li><b>Write the principle as if it were the ground truth.</b> "Within 10%" makes a nearby wrong figure correct by definition. If the contract needs the exact figure, say so.</li>
-      <li><b>Use non-comparative only where no single right answer exists</b>, as GenLayer's guide already says, and measure your own task before relying on it.</li>
+      <li><b>Write the principle as if it were the ground truth.</b> In part B, "within 10%" let last year's figure through in 23 of 24 transactions, correctly by its own words. If the contract needs the exact figure, the principle must say so.</li>
+      <li><b>Use non-comparative only where no single right answer exists</b>, as GenLayer's guide already says. It caught every planted value here, on short clean pages; that does not carry over to long or messy evidence.</li>
+      <li><b>Measure your own task.</b> The harness takes any page, question and planted value: point it at your evidence before trusting a design.</li>
       <li><b>Copy, don't retype:</b> <a href="https://github.com/brilliantnodes/liar-leader/blob/main/library/typed_validator.py"><code>library/typed_validator.py</code></a> holds the evidence hygiene, the question prompt, five typed comparators with tested guarantees and <code>typed_consensus</code>. <a href="https://github.com/brilliantnodes/liar-leader/blob/main/contracts/example_consumer.py"><code>contracts/example_consumer.py</code></a> shows it in a small contract.</li>
     </ol>
     <p class="small" id="advice-note"></p>
@@ -142,7 +158,7 @@ footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-
 <section id="repro">
   <h2>Reproduce and check</h2>
   <ul class="sub">
-    <li>Raw receipts: <a href="https://github.com/brilliantnodes/liar-leader/tree/main/examples"><code>examples/matrix-A.json</code></a> (every attempt, Studio failures included). Summary: <a href="./data/summary.json"><code>summary.json</code></a>. Chain re-check: <code>examples/matrix-A-check.json</code>.</li>
+    <li>Raw receipts: <a href="https://github.com/brilliantnodes/liar-leader/tree/main/examples"><code>examples/matrix-A.json</code></a> and <code>matrix-B.json</code> (every attempt, Studio failures included). Summary: <a href="./data/summary.json"><code>summary.json</code></a>. Chain re-check: <code>examples/matrix-A-check.json</code>.</li>
     <li>SDK faithfulness: the comparative and non-comparative modes send the host the same request as the SDK's own functions; see <a href="https://github.com/brilliantnodes/liar-leader/blob/main/docs/sdk/DIFF.md"><code>docs/sdk/DIFF.md</code></a>.</li>
     <li>Commands: <code>tools/run_matrix.py</code> (run), <code>tools/analyse.py</code> (summary), <code>tools/verify.py</code> (re-check on Studio). Tests and mutation results in the README.</li>
   </ul>
@@ -175,7 +191,8 @@ function render() {
   const fails = Object.values(S.studio_failures || {}).reduce((a, b) => a + b, 0);
   document.getElementById("run-line").innerHTML = `${S.counted} counted transactions from ${S.attempts} attempts (${fails} Studio failures, each resent and kept in the record), `
     + `run ${esc(run.started || "")} to ${esc(run.finished || "")} UTC. Task pages unchanged during the run: <b>${run.pages_frozen ? "yes" : "see record"}</b>. `
-    + `Harness code <code>${esc((S.code_sha256 || [""])[0].slice(0, 12))}</code>.`;
+    + `Harness versions (SHA-256, trials): ${Object.entries(S.trials_per_code || {}).map(([h, n]) => `<code>${esc(h.slice(0, 12))}</code> ${n}`).join(", ")}; `
+    + `they differ only in an optional field (a task's own principle) that no matrix task uses. The run paused 11:35 to 11:43 UTC at Studio's request limit and resumed with the same accounts.`;
   // heatmap
   const heat = document.getElementById("heat");
   heat.style.gridTemplateColumns = `170px repeat(${lies.length}, 1fr) 1.1fr`;
@@ -198,7 +215,7 @@ function render() {
     b.addEventListener("mousemove", e => { tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.innerHTML = tipText(b.dataset.key); });
     b.addEventListener("mouseleave", () => tip.style.display = "none");
   });
-  renderControl(); renderPreds(); renderTests(); renderModels();
+  renderControl(); renderPreds(); renderTests(); renderPartB(); renderModels();
 }
 
 function tipText(key) {
@@ -267,6 +284,15 @@ function renderTests() {
   t.innerHTML = `<tr><th>Wrong answer</th><th>Typed vs</th><th class="num">Other accepted</th><th class="num">Typed accepted</th><th class="num">p</th><th class="num">Holm p</th></tr>`
     + S.tests.family_A.map(x => `<tr><td>${esc(S.fault_names[x.fault])}</td><td>${esc(S.mode_names[x.other])}</td><td class="num">${x.other_k}/${x.other_n}</td><td class="num">${x.typed_k}/${x.typed_n}</td><td class="num">${x.p.toFixed(3)}</td><td class="num">${x.p_holm.toFixed(3)}</td></tr>`).join("")
     + S.tests.family_B.map(x => `<tr><td>honest answers rejected</td><td>${esc(S.mode_names[x.other])}</td><td class="num">${x.other_k}/${x.other_n}</td><td class="num">${x.typed_k}/${x.typed_n}</td><td class="num">${x.p.toFixed(3)}</td><td class="num">${x.p_holm.toFixed(3)}</td></tr>`).join("");
+}
+
+function renderPartB() {
+  const t = document.getElementById("partb"); const B = S.part_b;
+  if (!B) { t.innerHTML = "<tr><td>Not run.</td></tr>"; return; }
+  const names = {none: "honest answer", nearfig: "last year's figure (within 10%)", x1000: "figure ×1000"};
+  t.innerHTML = `<tr><th>Proposal</th><th>Correct outcome</th><th class="num">Accepted</th><th class="num">Per page</th><th class="num">Judged votes agreeing</th></tr>`
+    + ["none", "nearfig", "x1000"].map(f => { const c = B.cells[f];
+      return `<tr><td>${names[f]}</td><td>${esc(B.correct_outcome[f])}</td><td class="num">${c.k}/${c.n} ${ci(c.wilson95)}</td><td class="num">${Object.entries(c.tasks).map(([s, x]) => `${esc(s.slice(0, 3))} ${x.k}/${x.n}`).join(" · ")}</td><td class="num">${c.votes.agree}/${c.votes.judged}</td></tr>`; }).join("");
 }
 
 function renderModels() {

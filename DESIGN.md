@@ -434,3 +434,13 @@ is served as is (`.nojekyll`).
 | Sat 10:50 | design v2 (review changes) committed; smoke test; full run starts |
 | Sun 02:00 | hard stop for new trials |
 | Sun 08:00 | analysis, page and README done |
+
+## 16. After the run (added 5 Dec 2026, 12:30 UTC; sections 1 to 15 unchanged)
+
+- Run A: 10:53 to 12:04 UTC, 992 counted trials (every cell complete: 24 per lie cell,
+  80 per control cell). Paused 11:35 to 11:43 at Studio's request limit ("500 requests
+  per hour"); resumed with the same accounts, 4 s between sends and a 5-minute back-off.
+  165 trials after the resume ran on harness commit `4f7090b`, which differs from
+  `83c5dd0` only by the optional task principle of part B (unused by matrix tasks).
+- Part B (7.3) was run: 12:05 to 12:11 UTC, 64 trials.
+- Results and the outcome of each prediction: README and the results page.

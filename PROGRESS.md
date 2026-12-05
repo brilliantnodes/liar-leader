@@ -13,3 +13,6 @@ Blockers: none. Pages must be published before the full run (DESIGN.md section 1
 - 2026-12-05 10:41-10:52 smoke tests on the published pages: 40/40 honest trials accepted (all modes, all tasks); 8/8 with tags recorded.
 - 2026-12-05 10:53 full run part A started (96 batches, 992 trials, 8 workers). Next: tools/analyse.py, tools/verify.py, results page, README.
 - 2026-12-05 11:14-11:35 Studio began answering "Rate limit exceeded: 500 requests per hour" for our accounts; run A paused at 11:35 with 825 counted trials (167 to target). The runner now respects the limit: 4 s between sends, a 5-minute back-off after a rate-limit answer, rate-limited attempts (nothing sent) recorded as RATE_LIMITED, and a resumed part reuses its own accounts.
+- 2026-12-05 12:04 run A complete: 992 counted (1,280 attempts). 0/672 planted values accepted; 320/320 honest accepted; 2 of 2,016 judged lie votes agreed.
+- 2026-12-05 12:11 part B complete (tolerance principle): nearfig accepted 23/24 (correct by that principle), x1000 0/24.
+- 2026-12-05 12:30 analysis, results page and README written; chain re-check (tools/verify.py) running with back-off on Studio's request limit.

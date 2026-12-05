@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Re-check a Liar Leader run record against Studio (pattern of MAC Desk's tools/verify.py).
 
-    /home/claude/live-venv/bin/python tools/verify.py examples/matrix-A.json [--code-rev <commit>] [--threads 8]
+    /home/claude/live-venv/bin/python tools/verify.py examples/matrix-A.json [--code-rev <commit>[,<commit>...]] [--threads 8]
 
 For every counted attempt: re-read the transaction from Studio; its status, the leader's
 result, every node's vote and reason line must equal the record (an ACCEPTED transaction may since be FINALIZED), and the outcome
 recomputed from the chain data with the runner's own rule (tools/run_matrix.classify)
 must equal the recorded outcome. For every harness contract used: the code stored on
-chain must be byte for byte contracts/liar_harness.py (at --code-rev, or the working
-tree), and its config (mode, fault, task, planted value) must match the batch.
+chain must be byte for byte contracts/liar_harness.py at one of the --code-rev commits
+(or the working tree), the same version the record says the batch used (code_sha256),
+and its config (mode, fault, task, planted value) must match the batch.
 Writes <record>-check.json next to the record.
 """
 import base64
@@ -34,8 +35,10 @@ def main():
     threads = int(args[args.index("--threads") + 1]) if "--threads" in args else 8
     rev = args[args.index("--code-rev") + 1] if "--code-rev" in args else ""
     rec = json.loads(path.read_text())
-    local = subprocess.run(["git", "show", f"{rev}:contracts/liar_harness.py"], cwd=ROOT, capture_output=True, check=True).stdout if rev \
-        else (ROOT / "contracts" / "liar_harness.py").read_bytes()
+    revs = [x for x in rev.split(",") if x]
+    versions = {x: subprocess.run(["git", "show", f"{x}:contracts/liar_harness.py"], cwd=ROOT, capture_output=True, check=True).stdout for x in revs} \
+        if revs else {"working tree": (ROOT / "contracts" / "liar_harness.py").read_bytes()}
+    by_sha = {hashlib.sha256(v).hexdigest(): k for k, v in versions.items()}
     c = create_client(chain=studionet, account=create_account())
     counted = [r for r in rec["attempts"] if r.get("counted")]
 
@@ -57,20 +60,31 @@ def main():
     for r in counted:
         contracts.setdefault(r["contract"], r)
 
+    def read_config(addr):
+        import time
+        for i in range(40):  # Studio limits requests per hour: wait and retry rather than push
+            try:
+                return RM.plain(c.read_contract(address=addr, function_name="config", args=[]))
+            except Exception as e:
+                if not RM.limited(e) or i == 39:
+                    raise
+                time.sleep(90)
+
     def check_contract(item):
         addr, r = item
         code = base64.b64decode(RM.rpc(c, "gen_getContractCode", [addr]))
-        cfg = RM.plain(c.read_contract(address=addr, function_name="config", args=[]))
+        cfg = read_config(addr)
         spec = next(b for b in rec["batches"] if b["id"] == r["batch"])
-        ok = {"code": code == local, "mode": cfg["mode"] == r["mode"], "fault": cfg["fault"] == r["fault"], "task": cfg["task"]["slug"] == r["slug"],
+        sha = hashlib.sha256(code).hexdigest()
+        ok = {"code": sha in by_sha and sha == r.get("code_sha256"), "mode": cfg["mode"] == r["mode"], "fault": cfg["fault"] == r["fault"], "task": cfg["task"]["slug"] == r["slug"],
               "planted": cfg["planted"] == r.get("planted"), "batch_listed": bool(spec)}
-        return {"contract": addr, "batch": r["batch"], "code_sha256": hashlib.sha256(code).hexdigest(), **ok, "match": all(ok.values())}
+        return {"contract": addr, "batch": r["batch"], "code_sha256": sha, "code_version": by_sha.get(sha), **ok, "match": all(ok.values())}
 
     with ThreadPoolExecutor(max_workers=threads) as ex:
         crow = list(ex.map(check_contract, contracts.items()))
     out = {"record": path.name, "transactions": len(rows), "transactions_match": sum(x["match"] for x in rows),
-           "contracts": len(crow), "contracts_match": sum(x["match"] for x in crow), "code_compared_with": rev or "working tree",
-           "harness_sha256": hashlib.sha256(local).hexdigest(), "all_match": all(x["match"] for x in rows + crow),
+           "contracts": len(crow), "contracts_match": sum(x["match"] for x in crow), "code_compared_with": list(versions), "harness_sha256": by_sha,
+           "trials_per_harness_version": {by_sha.get(s, s): sum(1 for r in counted if r.get("code_sha256") == s) for s in sorted({r.get("code_sha256") for r in counted})}, "all_match": all(x["match"] for x in rows + crow),
            "mismatches": [x for x in rows + crow if not x["match"]][:50], "rows": rows, "contract_rows": crow}
     check_path = path.with_name(path.stem + "-check.json")
     check_path.write_text(json.dumps(out, indent=1, default=str))

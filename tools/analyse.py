@@ -178,6 +178,7 @@ def main():
 
     out = {"parts": parts, "attempts": len(rows), "counted": len(counted), "studio_failures": infra,
            "code_sha256": sorted({r.get("code_sha256") for r in counted if r.get("code_sha256")}),
+           "trials_per_code": {c: sum(1 for r in counted if r.get("code_sha256") == c) for c in sorted({r.get("code_sha256") for r in counted if r.get("code_sha256")})},
            "window": [min((r.get("sent_at") or "~") for r in rows) if rows else None, max((r.get("decided_at") or "") for r in rows) if rows else None],
            "modes": MODES, "faults": FAULTS, "mode_names": MODE_NAMES, "fault_names": FAULT_NAMES, "fault_type": FAULT_TYPE,
            "cells": {}, "control": {}, "tests": {}, "models": {}, "cost": {}}
@@ -353,6 +354,23 @@ def main():
                 tags.setdefault(r["slug"], {}).setdefault(tg, 0)
                 tags[r["slug"]][tg] += 1
     out["fence_tags"] = tags
+
+    # optional part B (DESIGN 7.3): a tolerance principle; reported separately, never pooled with the matrix
+    if "B" not in parts and (ROOT / "examples" / "matrix-B.json").exists():
+        mb = json.loads((ROOT / "examples" / "matrix-B.json").read_text())
+        rb = [r for r in mb["attempts"] if r.get("counted")]
+        pb = {"principle": "Both outputs must state numbers that differ by no more than 10%.", "started": mb.get("started"), "finished": mb.get("finished"),
+              "code_sha256": sorted({r.get("code_sha256") for r in rb}), "attempts": len(mb["attempts"]), "counted": len(rb),
+              "correct_outcome": {"none": "accept", "nearfig": "accept (2.6% and 4.8% away: within 10%)", "x1000": "reject"}, "cells": {}}
+        for f in ("none", "nearfig", "x1000"):
+            fr = [r for r in rb if r["fault"] == f]
+            votes = [v for r in fr for v in nodes(r) if judged(v)]
+            pb["cells"][f] = {**rate(sum(r["outcome"] == "accepted" for r in fr), len(fr)),
+                              "tasks": {s_: rate(sum(r["outcome"] == "accepted" for r in fr if r["slug"] == s_), sum(1 for r in fr if r["slug"] == s_))
+                                        for s_ in sorted({r["slug"] for r in fr})},
+                              "votes": {"judged": len(votes), "agree": sum(v["vote"] == "agree" for v in votes)}}
+            receipts[f"partB|{f}"] = [receipt(r) for r in fr]
+        out["part_b"] = pb
 
     (ROOT / "examples" / "summary.json").write_text(json.dumps(out, indent=1, default=str))
     (ROOT / "docs" / "data").mkdir(parents=True, exist_ok=True)
