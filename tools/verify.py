@@ -8,7 +8,8 @@ result, every node's vote and reason line must equal the record (an ACCEPTED tra
 recomputed from the chain data with the runner's own rule (tools/run_matrix.classify)
 must equal the recorded outcome. For every harness contract used: the code stored on
 chain must be byte for byte contracts/liar_harness.py at one of the --code-rev commits
-(or the working tree), the same version the record says the batch used (code_sha256),
+(default: the committed versions whose SHA-256 the record names, found in git history,
+and the working tree), the same version the record says the batch used (code_sha256),
 and its config (mode, fault, task, planted value) must match the batch.
 Writes <record>-check.json next to the record.
 """
@@ -36,8 +37,17 @@ def main():
     rev = args[args.index("--code-rev") + 1] if "--code-rev" in args else ""
     rec = json.loads(path.read_text())
     revs = [x for x in rev.split(",") if x]
-    versions = {x: subprocess.run(["git", "show", f"{x}:contracts/liar_harness.py"], cwd=ROOT, capture_output=True, check=True).stdout for x in revs} \
-        if revs else {"working tree": (ROOT / "contracts" / "liar_harness.py").read_bytes()}
+    if revs:
+        versions = {x: subprocess.run(["git", "show", f"{x}:contracts/liar_harness.py"], cwd=ROOT, capture_output=True, check=True).stdout for x in revs}
+    else:
+        # default: the committed harness versions whose SHA-256 the record names (found in git history), and the working tree
+        versions = {"working tree": (ROOT / "contracts" / "liar_harness.py").read_bytes()}
+        wanted = {r.get("code_sha256") for r in rec["attempts"] if r.get("counted")}
+        log = subprocess.run(["git", "log", "--format=%h", "--", "contracts/liar_harness.py"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split()
+        for h in log:
+            b = subprocess.run(["git", "show", f"{h}:contracts/liar_harness.py"], cwd=ROOT, capture_output=True).stdout
+            if b and hashlib.sha256(b).hexdigest() in wanted and hashlib.sha256(b).hexdigest() not in {hashlib.sha256(v).hexdigest() for v in versions.values()}:
+                versions[h] = b
     by_sha = {hashlib.sha256(v).hexdigest(): k for k, v in versions.items()}
     c = create_client(chain=studionet, account=create_account())
     counted = [r for r in rec["attempts"] if r.get("counted")]

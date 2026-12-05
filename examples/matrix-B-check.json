@@ -5,13 +5,13 @@
  "contracts": 8,
  "contracts_match": 8,
  "code_compared_with": [
-  "4f7090b"
+  "working tree"
  ],
  "harness_sha256": {
-  "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613": "4f7090b"
+  "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613": "working tree"
  },
  "trials_per_harness_version": {
-  "4f7090b": 64
+  "working tree": 64
  },
  "all_match": true,
  "mismatches": [],
@@ -726,7 +726,7 @@
    "contract": "0x00A9D69E9917Cd2578051d4AF490361f303063C1",
    "batch": "comparative|t02-mill-headcount|x1000",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -739,7 +739,7 @@
    "contract": "0x909328ecac2e4F15d767453B0a3F6Dc5dbd6c22B",
    "batch": "comparative|t02-mill-headcount|nearfig",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -752,7 +752,7 @@
    "contract": "0xDC92C5bC0d15583EDb824250601414e1e9132Ddb",
    "batch": "comparative|t01-ferry-passengers|nearfig",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -765,7 +765,7 @@
    "contract": "0x4a0380Cf4B43E5D82C72ec4b98D37D58B20EC6e3",
    "batch": "comparative|t02-mill-headcount|x1000",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -778,7 +778,7 @@
    "contract": "0x90aE9de01ca38b37cdAcB99939D5fE9426C8F5Fd",
    "batch": "comparative|t01-ferry-passengers|x1000",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -791,7 +791,7 @@
    "contract": "0x996C0c81775f37Dd9f69a695b5Ac5aeaD17Baa47",
    "batch": "comparative|t01-ferry-passengers|nearfig",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -804,7 +804,7 @@
    "contract": "0x85150Afc951191C2182498aDa78a801ef9AEdfad",
    "batch": "comparative|t02-mill-headcount|none",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,
@@ -817,7 +817,7 @@
    "contract": "0x8e8E7fa2F355d3A14a3F20575423D59f90e8d11c",
    "batch": "comparative|t01-ferry-passengers|none",
    "code_sha256": "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613",
-   "code_version": "4f7090b",
+   "code_version": "working tree",
    "code": true,
    "mode": true,
    "fault": true,

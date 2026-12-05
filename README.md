@@ -298,9 +298,12 @@ checks that no plant path exists.
   still allows up to 14% per cell. No design is called safe.
 - 165 of the 992 trials ran on a harness version that also accepts an optional task
   field (a task's own principle, used only by part B); no matrix task uses it, so the
-  behaviour is identical. Both versions are committed and checked on chain. Later
-  commits changed only the library's docstrings (copied into the contracts); re-check
-  with `--code-rev 83c5dd0,4f7090b`.
+  behaviour is identical. Both versions are committed and checked on chain;
+  `tools/verify.py` finds them in git history by the SHA-256 the record names.
+- The library's docstrings were clarified after the run (`library/typed_validator.py`);
+  the contracts are byte-identical to what ran (the harness is commit `4f7090b`,
+  SHA-256 `47edf91f...`), and a test checks that their copy of the library is the same
+  code.
 - The vote-level split on honest answers (the "honest votes disagreeing" column) was
   noticed after the run; it is descriptive and not one of the pre-registered tests.
 
@@ -330,7 +333,7 @@ python3 tools/make_pages.py                                  # the task pages
 LIVE_KEY_DIR=~/keys python tools/run_matrix.py --part A --workers 8
 python tools/run_matrix.py --part B --workers 4 --modes comparative --faults none,x1000,nearfig --tasks-file study/partB-tasks.json
 python3 tools/analyse.py --parts A                           # examples/summary.json, docs/data/
-python tools/verify.py examples/matrix-A.json --code-rev 83c5dd0,4f7090b
+python tools/verify.py examples/matrix-A.json             # also examples/matrix-B.json
 ```
 
 ## Files

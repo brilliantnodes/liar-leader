@@ -20,10 +20,14 @@ def block(path):
 
 
 def test_each_contract_holds_the_library_verbatim():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from sync_library import same_code
     lib = block("library/typed_validator.py")
     assert len(lib) > 5000
     for c in ("contracts/liar_harness.py", "contracts/example_consumer.py"):
-        assert block(c) == lib, c
+        # the same code; the library's docstrings were clarified after the run, the contracts keep the bytes that ran
+        assert same_code(block(c), lib), c
+    assert not same_code(lib, lib.replace("comparator.canonical(lv) == lv", "True"))  # the check sees code changes
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_library.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
 
@@ -37,6 +41,13 @@ def test_sources_are_ascii_only():
                     s = open(os.path.join(root, f), encoding="utf-8").read()
                     bad = [c for c in s if ord(c) > 127]
                     assert not bad, (f, bad[:5])
+
+
+def test_harness_is_byte_identical_to_the_code_that_ran():
+    """The harness in the repository is the version deployed after the resume of run A and in part B."""
+    import hashlib
+    h = hashlib.sha256(open(os.path.join(ROOT, "contracts/liar_harness.py"), "rb").read()).hexdigest()
+    assert h == "47edf91fcf4ad5c8c95cfd7eabd6956b32f806ef29e057846880c7f40847c613"
 
 
 def test_contract_headers_pin_the_runner():
