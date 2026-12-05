@@ -4,7 +4,10 @@ Brilliant Nodes. GenLayer portal, Validator track, category "Research & Analysis
 
 Status: fixed before the measured run. Sections 7 to 11 (trial plan, analysis,
 statistics, claims, predictions) were written and committed before the first
-counted transaction, so the results can be read against them.
+counted transaction (commit `83c5dd0`, 10:51:24 UTC; first counted send 10:53:16 UTC),
+so the results can be read against them. One edit followed at 10:54:21 UTC (commit
+`45d7a6f`): the batch count in section 7 was corrected from 112 to 96 to match the
+plan's own arithmetic. No prediction, test, threshold or claim changed (section 16).
 
 History: v1 (09:38 UTC) first plan. v1.1 (10:10 UTC) after two uncounted dry runs.
 v2 (10:50 UTC) applies every required change of the independent design review:
@@ -273,7 +276,7 @@ Two dry runs of 16 transactions on an already public page (`study/dry-tasks.json
 ### 7.2 Studio's validator set
 
 20 validator nodes (`sim_getAllValidators`, 5 Dec 2026): 16 on GenLayer's model
-router across 13 model families (`policy:prd-gpt-6.1-sol` ×3, `gemini-3.5-flash-lite`
+router across 12 models (`policy:prd-gpt-6.1-sol` ×3, `gemini-3.5-flash-lite`
 ×2, `claude-sonnet-5.5` ×2, and one each of deepseek-v4.1-flash, gpt-oss-120b,
 grok-4.3, mistral-large-2512, kimi-k2.7-code, qwen3.8-27b, glm-5.3, minimax-m3,
 gemma-4-31b-it) and 4 on OpenRouter (gpt-6.1-sol ×2, claude-sonnet-5.5,
@@ -435,7 +438,7 @@ is served as is (`.nojekyll`).
 | Sun 02:00 | hard stop for new trials |
 | Sun 08:00 | analysis, page and README done |
 
-## 16. After the run (added 5 Dec 2026, 12:30 UTC; sections 1 to 15 unchanged)
+## 16. After the run (added 5 Dec 2026, 12:30 UTC; sections 1 to 15 unchanged apart from the corrections listed here)
 
 - Run A: 10:53 to 12:04 UTC, 992 counted trials (every cell complete: 24 per lie cell,
   80 per control cell). Paused 11:35 to 11:43 at Studio's request limit ("500 requests
@@ -444,3 +447,10 @@ is served as is (`.nojekyll`).
   `83c5dd0` only by the optional task principle of part B (unused by matrix tasks).
 - Part B (7.3) was run: 12:05 to 12:11 UTC, 64 trials.
 - Results and the outcome of each prediction: README and the results page.
+- Corrections to the text, disclosed here:
+  - 10:54:21 UTC, about a minute after the first counted send (commit `45d7a6f`): section 7's
+    batch count, "112 batches", corrected to "96 batches: 4 modes × (10 control + 14 lie
+    batches)", which is what the plan's own cell counts give. The pre-registration point is
+    commit `83c5dd0` (10:51:24 UTC); `git diff 83c5dd0 45d7a6f -- DESIGN.md` shows the one line.
+  - After the run (this commit): section 7.2 said "13 model families" but listed 12 models;
+    corrected to "12 models", as the receipts show (`examples/summary.json`).

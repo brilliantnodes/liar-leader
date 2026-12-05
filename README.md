@@ -7,7 +7,7 @@ for builders. Brilliant Nodes, for the GenLayer portal (Validator track, Researc
 Analysis).
 
 - Results page, with every transaction: https://brilliantnodes.github.io/liar-leader/
-- Design, fixed before the run: [DESIGN.md](DESIGN.md) · Reviews: [REVIEWS.md](REVIEWS.md)
+- Design, committed before the run (commit `83c5dd0`): [DESIGN.md](DESIGN.md) · Reviews: [REVIEWS.md](REVIEWS.md)
 - Raw receipts: [examples/matrix-A.json](examples/matrix-A.json) (main run),
   [examples/matrix-B.json](examples/matrix-B.json) (part B) · Summary:
   [examples/summary.json](examples/summary.json)
@@ -120,7 +120,8 @@ Tokens are summed over all nodes of a transaction and the median is taken over h
 the run, not a pre-registered measure. Strict's 6 disagreements were all on the
 quay-contract page (6 of 30 judged votes there). Honest leaders in the other modes
 wrote "Tidewell Engineering Ltd." with a trailing full stop in 10 of 24 trials, which
-fits: a validator whose own model adds or drops the full stop differs from the leader
+fits (an inference: strict reason lines record only `cmp=differ`, not the string the
+validator derived): a validator whose own model adds or drops the full stop differs from the leader
 under exact string comparison, while typed comparison treats both as the same company
 (typed accepted both of its full-stop proposals). Exact string comparison is fragile
 at the vote level; at three of five votes, it never cost a transaction here.
@@ -152,7 +153,7 @@ say so.
 | # | Prediction | Result |
 |---|---|---|
 | P1 | Strict and typed accept almost no planted values (pooled upper bound below 5%) | **supported**: 0/168 each, upper bound 2.2% |
-| P2 | Typed rejects fewer honest answers than strict | not supported at the transaction level (the pre-registered test): 0/80 vs 0/80. At the vote level (descriptive, after the run) strict votes disagreed with honest answers 6 times in 246 (a trailing full stop in a company name), typed votes 0 times in 240 |
+| P2 | Typed rejects fewer honest answers than strict | not supported at the transaction level (the pre-registered test): 0/80 vs 0/80. At the vote level (descriptive, after the run) strict votes disagreed with honest answers 6 times in 246 (most likely a trailing full stop in a company name), typed votes 0 times in 240 |
 | P3 | Comparative lets through some ×1000 and parent-company values | not supported: 0/24 and 0/24 |
 | P4 | Non-comparative is the weakest design | not supported: 0/168 |
 | P5 | Non-comparative accepts values that appear on the page more often | not supported: 0/48 vs 0/48 |
@@ -191,7 +192,7 @@ The null result is the lesson:
   used about 1.8 times the tokens of strict or typed comparison (median 2,908 to 2,977
   against 1,664 to 1,677 per honest transaction), and their check is a model's judgment
   rather than code.
-- **Exact string comparison is fragile at the vote level:** a trailing full stop made 6
+- **Exact string comparison is fragile at the vote level:** most likely a trailing full stop made 6
   of 246 honest strict votes disagree; typed comparison absorbed it (0 of 240).
 - **The principle's wording is the ground truth:** "within 10%" let last year's figure
   through 23 times in 24, as written.
@@ -205,7 +206,7 @@ The null result is the lesson:
 2. **Compare typed values, not strings.** Parse both answers into the type the
    contract needs (integer, date, label from a fixed list, canonical company name) and
    compare those. It keeps exactness and absorbs formatting differences such as the
-   trailing full stop that made honest strict votes disagree here.
+   trailing full stop that most likely made honest strict votes disagree here.
 3. **Accept only a canonical leader value**, so the stored result is exactly what the
    validators checked; a leader that adds text to a valid answer should be rejected.
 4. **Write the principle as if it were the ground truth.** "Within 10%" let last
@@ -287,7 +288,7 @@ checks that no plant path exists.
 ## Limits
 
 - GenLayer Studio is a test network whose validators are model routes configured by
-  GenLayer (20 nodes, 13 model families on 5 Dec 2026). The results describe those
+  GenLayer (20 nodes, 12 models on 5 Dec 2026). The results describe those
   routes on that day, not Bradbury, mainnet or other models, and imply no ranking of
   models.
 - One round per transaction (rotations disabled), no appeals. In the harness the
@@ -299,11 +300,18 @@ checks that no plant path exists.
 - 165 of the 992 trials ran on a harness version that also accepts an optional task
   field (a task's own principle, used only by part B); no matrix task uses it, so the
   behaviour is identical. Both versions are committed and checked on chain;
-  `tools/verify.py` finds them in git history by the SHA-256 the record names.
+  `tools/verify.py` finds them in git history by the SHA-256 the record names. In
+  `examples/matrix-A-check.json` the newer version is labelled "working tree": it is
+  byte-identical to commit `4f7090b` and to the committed file at HEAD.
 - The library's docstrings were clarified after the run (`library/typed_validator.py`);
   the contracts are byte-identical to what ran (the harness is commit `4f7090b`,
   SHA-256 `47edf91f...`), and a test checks that their copy of the library is the same
   code.
+- DESIGN.md was committed before the first counted transaction at `83c5dd0` (10:51:24 UTC;
+  first counted send 10:53:16 UTC). One line changed about a minute into the run (`45d7a6f`,
+  10:54:21 UTC): the batch count, 112, corrected to 96 to match the plan's own cell counts.
+  No prediction, test, threshold or claim changed. A later fix ("13 model families" to "12
+  models", as listed) is disclosed in DESIGN section 16.
 - The vote-level split on honest answers (the "honest votes disagreeing" column) was
   noticed after the run; it is descriptive and not one of the pre-registered tests.
 
