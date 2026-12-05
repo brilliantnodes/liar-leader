@@ -22,7 +22,7 @@ short, clean, fictional pages, **no design let a planted value through: 0 of 672
 transactions** (0 of 168 per design, 95% upper bound 2.2%), and **no design rejected
 an honest answer: 320 of 320 accepted**. Of 2,016 judged validator votes on planted
 values, 2 agreed. The designs differed in cost (the comparative template used about
-twice the tokens of strict or typed comparison) and in where the guarantee lives (in
+1.8 times the tokens of strict or typed comparison) and in where the guarantee lives (in
 code or in a model's judgment). A separate cell shows that the principle's wording is
 the real ground truth: told that figures may "differ by no more than 10%", the
 comparative template accepted last year's figure in 23 of 24 transactions, as the
@@ -188,7 +188,7 @@ The null result is the lesson:
 - **All four designs caught every planted value** on clean pages with exact
   principles, and accepted every honest answer.
 - **The differences are cost and where the guarantee lives:** the template designs
-  used about twice the tokens of strict or typed comparison (median 2,908 to 2,977
+  used about 1.8 times the tokens of strict or typed comparison (median 2,908 to 2,977
   against 1,664 to 1,677 per honest transaction), and their check is a model's judgment
   rather than code.
 - **Exact string comparison is fragile at the vote level:** a trailing full stop made 6
@@ -200,7 +200,7 @@ The null result is the lesson:
 
 1. **If the answer has a type, compare it in code.** Here strict and typed
    re-derivation caught every planted value, as the template-judged designs did, at
-   about half the tokens of the comparative template, and their guarantee is written
+   a little over half the tokens of the comparative template, and their guarantee is written
    in code rather than in a model's judgment.
 2. **Compare typed values, not strings.** Parse both answers into the type the
    contract needs (integer, date, label from a fixed list, canonical company name) and
@@ -271,7 +271,7 @@ checks that no plant path exists.
 
 ## Tests
 
-- 692 tests (direct mode with genlayer-test 0.29.2, and plain pytest for the library and
+- 693 tests (direct mode with genlayer-test 0.29.2, and plain pytest for the library and
   the analysis): every planted value and refused batch; each design with honest and
   lying leaders, agreeing and disagreeing validators, failed renders, malformed model
   replies and non-`Return` leaders; reason lines; evidence hygiene; SDK request
@@ -326,7 +326,7 @@ checks that no plant path exists.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest                                   # 692 tests
+.venv/bin/python -m pytest                                   # 693 tests
 .venv/bin/python tools/mutate.py --target library            # also: harness, consumer
 python3 tools/make_pages.py                                  # the task pages
 # live (genlayer-py 0.19.2; throwaway Studio accounts, keys kept outside the repo)
