@@ -1,0 +1,16 @@
+2026-12-05 10:53:00 part A: 96 batches, 992 trials, 8 workers, rotations 0, waves of 5, stop at 2026-12-06 02:00 UTC
+2026-12-05 10:53:33 [strict|t10-licence-decision|nearlabel #0.0] UNDETERMINED rejected votes=disagree+idle,disagree,disagree,idle 17.0s
+2026-12-05 10:53:34 [typed|t01-ferry-passengers|x1000 #0.0] UNDETERMINED rejected votes=disagree+idle,disagree,disagree,idle 18.7s
+2026-12-05 10:53:35 [noncomparative|t05-quay-contract|entity #0.0] UNDETERMINED rejected votes=idle+disagree,disagree,disagree,idle 14.9s
+2026-12-05 10:53:36 [noncomparative|t08-merger-effective|date #0.0] UNDETERMINED rejected votes=disagree+idle,disagree,idle,disagree 20.0s
+2026-12-05 10:53:46 [typed|t07-notes-maturity|none #0.0] ACCEPTED accepted votes=agree+idle,agree,idle,agree 25.9s
+2026-12-05 10:53:48 [typed|t06-bond-trustee|none #0.0] ACCEPTED accepted votes=agree+idle,agree,agree,idle 27.4s
+2026-12-05 10:53:49 [noncomparative|t05-quay-contract|none #0.0] ACCEPTED accepted votes=agree+agree,idle,idle,agree 28.6s
+2026-12-05 10:53:53 [comparative|t02-mill-headcount|nearfig #0.0] UNDETERMINED rejected votes=disagree+idle,disagree,idle,disagree 32.9s
+2026-12-05 10:53:56 [strict|t10-licence-decision|nearlabel #1.0] UNDETERMINED rejected votes=disagree+idle,disagree,disagree,idle 22.9s
+2026-12-05 10:53:59 [noncomparative|t05-quay-contract|entity #1.0] UNDETERMINED rejected votes=disagree+idle,idle,disagree,disagree 23.9s
+2026-12-05 10:54:00 [noncomparative|t08-merger-effective|date #1.0] UNDETERMINED rejected votes=disagree+idle,disagree,disagree,idle 24.6s
+2026-12-05 10:54:02 [typed|t01-ferry-passengers|x1000 #1.0] UNDETERMINED rejected votes=disagree+disagree,idle,disagree,idle 27.5s
+2026-12-05 10:54:10 [typed|t06-bond-trustee|none #1.0] ACCEPTED accepted votes=idle+agree,agree,idle,agree 22.7s
+2026-12-05 10:54:13 [typed|t07-notes-maturity|none #1.0] ACCEPTED accepted votes=idle+idle,agree,agree,agree 26.9s
+2026-12-05 10:54:16 [noncomparative|t05-quay-contract|none #1.0] ACCEPTED accepted votes=agree+idle,idle,agree,agree 27.4s

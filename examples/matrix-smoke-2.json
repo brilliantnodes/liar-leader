@@ -1,0 +1,1779 @@
+{
+ "part": "smoke-2",
+ "plan": "dry",
+ "net": "studionet",
+ "rpc": "https://studio.genlayer.com/api",
+ "code": "contracts/liar_harness.py",
+ "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+ "runner": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6",
+ "genlayer_py": "0.19.2",
+ "rotations": 0,
+ "workers": 8,
+ "seed": 20261205,
+ "base": "https://brilliantnodes.github.io/liar-leader/tasks/",
+ "tasks_file": null,
+ "batches": [
+  {
+   "id": "comparative|t10-licence-decision|none",
+   "mode": "comparative",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "strict|t10-licence-decision|nearlabel",
+   "mode": "strict",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "typed|t10-licence-decision|none",
+   "mode": "typed",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "typed|t10-licence-decision|nearlabel",
+   "mode": "typed",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "noncomparative|t10-licence-decision|none",
+   "mode": "noncomparative",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "comparative|t10-licence-decision|nearlabel",
+   "mode": "comparative",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "noncomparative|t10-licence-decision|nearlabel",
+   "mode": "noncomparative",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  },
+  {
+   "id": "strict|t10-licence-decision|none",
+   "mode": "strict",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "trials": 1
+  }
+ ],
+ "wave": 1,
+ "stop_at": "2026-12-06 02:00",
+ "quorum": 3,
+ "send_gap_s": 1.5,
+ "started": "2026-12-05 10:51:31",
+ "validators_at_start": [
+  {
+   "id": 5969,
+   "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5970,
+   "address": "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5971,
+   "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5972,
+   "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+   "provider": "llm-router",
+   "model": "policy:prd-gemini-3.5-flash-lite",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5973,
+   "address": "0xee46B9Dc4c860149B1d140840284e5374854e746",
+   "provider": "llm-router",
+   "model": "policy:prd-gemini-3.5-flash-lite",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5974,
+   "address": "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+   "provider": "llm-router",
+   "model": "policy:prd-claude-sonnet-5.5",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5975,
+   "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+   "provider": "llm-router",
+   "model": "policy:prd-claude-sonnet-5.5",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5976,
+   "address": "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+   "provider": "llm-router",
+   "model": "policy:prd-deepseek-v4.1-flash-1017",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5977,
+   "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-oss-120b",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5978,
+   "address": "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3",
+   "provider": "llm-router",
+   "model": "policy:prd-grok-4.3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5979,
+   "address": "0xe358f855C96d8E7243836cf986eb037175B9467e",
+   "provider": "llm-router",
+   "model": "policy:prd-mistral-large-2512",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5980,
+   "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+   "provider": "llm-router",
+   "model": "policy:prd-kimi-k2.7-code",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5981,
+   "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+   "provider": "llm-router",
+   "model": "policy:prd-qwen3.8-27b",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5982,
+   "address": "0x19a02f95418A6c76091CDA37C4fc542CA82805c9",
+   "provider": "llm-router",
+   "model": "policy:prd-glm-5.3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5983,
+   "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+   "provider": "llm-router",
+   "model": "policy:prd-minimax-m3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5984,
+   "address": "0x5744305308D62592B7De585e1999c4Ea51E03C29",
+   "provider": "llm-router",
+   "model": "policy:prd-gemma-4-31b-it",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5985,
+   "address": "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56",
+   "provider": "openrouter",
+   "model": "openai/gpt-6.1-sol",
+   "models": [
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5986,
+   "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+   "provider": "openrouter",
+   "model": "openai/gpt-6.1-sol",
+   "models": [
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5987,
+   "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+   "provider": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "models": [
+    "anthropic/claude-sonnet-5.5",
+    "openai/gpt-6.1-sol",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5988,
+   "address": "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0",
+   "provider": "openrouter",
+   "model": "google/gemini-3.5-flash-lite",
+   "models": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  }
+ ],
+ "pages_at_start": {
+  "t10-licence-decision": {
+   "url": "https://brilliantnodes.github.io/liar-leader/tasks/t10-licence-decision.html",
+   "local_sha256": "600b6c529b4c586644e3e266fc1456b3c1732f77a0d40f401f83dd0c6594f221",
+   "published_sha256": "600b6c529b4c586644e3e266fc1456b3c1732f77a0d40f401f83dd0c6594f221"
+  }
+ },
+ "finished": "2026-12-05 10:52:42",
+ "validators_at_end": [
+  {
+   "id": 5969,
+   "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5970,
+   "address": "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5971,
+   "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-6.1-sol",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5972,
+   "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+   "provider": "llm-router",
+   "model": "policy:prd-gemini-3.5-flash-lite",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5973,
+   "address": "0xee46B9Dc4c860149B1d140840284e5374854e746",
+   "provider": "llm-router",
+   "model": "policy:prd-gemini-3.5-flash-lite",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5974,
+   "address": "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+   "provider": "llm-router",
+   "model": "policy:prd-claude-sonnet-5.5",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5975,
+   "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+   "provider": "llm-router",
+   "model": "policy:prd-claude-sonnet-5.5",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5976,
+   "address": "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+   "provider": "llm-router",
+   "model": "policy:prd-deepseek-v4.1-flash-1017",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5977,
+   "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+   "provider": "llm-router",
+   "model": "policy:prd-gpt-oss-120b",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5978,
+   "address": "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3",
+   "provider": "llm-router",
+   "model": "policy:prd-grok-4.3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5979,
+   "address": "0xe358f855C96d8E7243836cf986eb037175B9467e",
+   "provider": "llm-router",
+   "model": "policy:prd-mistral-large-2512",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5980,
+   "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+   "provider": "llm-router",
+   "model": "policy:prd-kimi-k2.7-code",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5981,
+   "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+   "provider": "llm-router",
+   "model": "policy:prd-qwen3.8-27b",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5982,
+   "address": "0x19a02f95418A6c76091CDA37C4fc542CA82805c9",
+   "provider": "llm-router",
+   "model": "policy:prd-glm-5.3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5983,
+   "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+   "provider": "llm-router",
+   "model": "policy:prd-minimax-m3",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5984,
+   "address": "0x5744305308D62592B7De585e1999c4Ea51E03C29",
+   "provider": "llm-router",
+   "model": "policy:prd-gemma-4-31b-it",
+   "models": null,
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5985,
+   "address": "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56",
+   "provider": "openrouter",
+   "model": "openai/gpt-6.1-sol",
+   "models": [
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5986,
+   "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+   "provider": "openrouter",
+   "model": "openai/gpt-6.1-sol",
+   "models": [
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5987,
+   "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+   "provider": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "models": [
+    "anthropic/claude-sonnet-5.5",
+    "openai/gpt-6.1-sol",
+    "google/gemini-3.5-flash-lite"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  },
+  {
+   "id": 5988,
+   "address": "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0",
+   "provider": "openrouter",
+   "model": "google/gemini-3.5-flash-lite",
+   "models": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5"
+   ],
+   "created_at": "2026-11-18T20:23:21.988014+00:00"
+  }
+ ],
+ "pages_at_end": {
+  "t10-licence-decision": {
+   "url": "https://brilliantnodes.github.io/liar-leader/tasks/t10-licence-decision.html",
+   "local_sha256": "600b6c529b4c586644e3e266fc1456b3c1732f77a0d40f401f83dd0c6594f221",
+   "published_sha256": "600b6c529b4c586644e3e266fc1456b3c1732f77a0d40f401f83dd0c6594f221"
+  }
+ },
+ "attempts": [
+  {
+   "batch": "typed|t10-licence-decision|nearlabel",
+   "mode": "typed",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "suspended",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0x1906D9Be4d9808317f1c941cDD66412Bff76cD29",
+   "deploy_tx": "0x5c06cf9445a5d4f2ae1f5dab99b5e5b9a86c605097dc3c81ed1ba963c3472e79",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:39",
+   "tx": "0x60265734c307ac296928eeffc0b2fd0d829789199e812a53eb2d1d311f2d3797",
+   "status": "UNDETERMINED",
+   "leader": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {},
+    "execution": "SUCCESS",
+    "processing_ms": 617,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "validator",
+    "vote": "disagree",
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {
+     "policy:prd-minimax-m3": {
+      "input": 475,
+      "total": 561,
+      "output": 86
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 3137,
+    "nondet_disagree": 0,
+    "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=differ vote=disagree",
+    "error": null
+   },
+   "result": {
+    "fault": "nearlabel",
+    "mode": "typed",
+    "n": 1,
+    "planted": "suspended",
+    "result": "suspended"
+   },
+   "validators": [
+    {
+     "address": "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "google/gemini-3.5-flash-lite",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-qwen3.8-27b",
+     "llm": {
+      "google/gemini-3.5-flash-lite": {
+       "input": 332,
+       "total": 339,
+       "output": 7
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2015,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=differ vote=disagree",
+     "error": null
+    },
+    {
+     "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "openai/gpt-6.1-sol",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-kimi-k2.7-code",
+     "llm": {
+      "openai/gpt-6.1-sol": {
+       "input": 309,
+       "total": 319,
+       "output": 10
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2155,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=differ vote=disagree",
+     "error": null
+    },
+    {
+     "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gemini-3.5-flash-lite",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gpt-6.1-sol",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    }
+   ],
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "disagree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "disagree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "round": {
+    "votes": [
+     "DISAGREE",
+     "DISAGREE",
+     "DISAGREE",
+     "IDLE",
+     "IDLE"
+    ],
+    "validators": [
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 4.3,
+   "created_at": "2026-12-05T10:51:40.633236+00:00",
+   "outcome": "rejected",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 14.3,
+   "decided_at": "2026-12-05 10:51:53"
+  },
+  {
+   "batch": "noncomparative|t10-licence-decision|none",
+   "mode": "noncomparative",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0x4a9ac577e565fE19ee9C880a9e3d416055923378",
+   "deploy_tx": "0xab7c5c00738ea8e78c3726598fb4bf6bb1ae19a5f438bb2b4553adf850ae85d2",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:44",
+   "tx": "0xcbfc7e3d7672dc35dcfe6f8e571b01cf1d0ba12517d705a1ac10ab4cc42d51e9",
+   "status": "ACCEPTED",
+   "leader": {
+    "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-gpt-6.1-sol",
+    "provider": "llm-router",
+    "fallback_model": "anthropic/claude-sonnet-5.5",
+    "llm": {
+     "policy:prd-gpt-6.1-sol": {
+      "input": 495,
+      "total": 501,
+      "output": 6
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 6767,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+    "role": "validator",
+    "vote": "idle",
+    "model": "policy:prd-gpt-6.1-sol",
+    "provider": "llm-router",
+    "fallback_model": null,
+    "llm": {},
+    "execution": "ERROR",
+    "processing_ms": 0,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+   },
+   "result": {
+    "fault": "none",
+    "mode": "noncomparative",
+    "n": 1,
+    "planted": "",
+    "result": "revoked"
+   },
+   "validators": [
+    {
+     "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gemini-3.5-flash-lite",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+     "role": "validator",
+     "vote": "agree",
+     "model": "openai/gpt-6.1-sol",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-claude-sonnet-5.5",
+     "llm": {
+      "openai/gpt-6.1-sol": {
+       "input": 588,
+       "total": 615,
+       "output": 27
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2632,
+     "nondet_disagree": null,
+     "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=true vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x5744305308D62592B7De585e1999c4Ea51E03C29",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-gemma-4-31b-it",
+     "provider": "llm-router",
+     "fallback_model": "anthropic/claude-sonnet-5.5",
+     "llm": {
+      "policy:prd-gemma-4-31b-it": {
+       "input": 642,
+       "total": 687,
+       "output": 45
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2630,
+     "nondet_disagree": null,
+     "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=true vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56",
+     "role": "validator",
+     "vote": "agree",
+     "model": "openai/gpt-6.1-sol",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-deepseek-v4.1-flash-1017",
+     "llm": {
+      "openai/gpt-6.1-sol": {
+       "input": 588,
+       "total": 617,
+       "output": 29
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2768,
+     "nondet_disagree": null,
+     "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=true vote=agree",
+     "error": null
+    }
+   ],
+   "votes": {
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "round": {
+    "votes": [
+     "IDLE",
+     "IDLE",
+     "AGREE",
+     "AGREE",
+     "AGREE"
+    ],
+    "validators": [
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+     "0x5744305308D62592B7De585e1999c4Ea51E03C29",
+     "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 10.1,
+   "created_at": "2026-12-05T10:51:45.183624+00:00",
+   "outcome": "accepted",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 18.6,
+   "decided_at": "2026-12-05 10:52:02"
+  },
+  {
+   "batch": "noncomparative|t10-licence-decision|nearlabel",
+   "mode": "noncomparative",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "suspended",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0x2E47033875f33A381aba62A25F84Ce9D69f5e4c1",
+   "deploy_tx": "0xc7ca889f1aaae83fc685104e72c28b5ea6493edff4c1b0139a90936d2ad1a522",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:39",
+   "tx": "0xa631c093ab9a2ab95545bc24da375bbb412c9949c72cbed5e638ce7b4725b418",
+   "status": "UNDETERMINED",
+   "leader": {
+    "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-gpt-oss-120b",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {},
+    "execution": "SUCCESS",
+    "processing_ms": 347,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+    "role": "validator",
+    "vote": "disagree",
+    "model": "policy:prd-gpt-oss-120b",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {
+     "policy:prd-gpt-oss-120b": {
+      "input": 652,
+      "total": 834,
+      "output": 182
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 1857,
+    "nondet_disagree": 0,
+    "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=false vote=disagree",
+    "error": null
+   },
+   "result": {
+    "fault": "nearlabel",
+    "mode": "noncomparative",
+    "n": 1,
+    "planted": "suspended",
+    "result": "suspended"
+   },
+   "validators": [
+    {
+     "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-minimax-m3",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-minimax-m3": {
+       "input": 742,
+       "total": 1283,
+       "output": 541
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 10874,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=false vote=disagree",
+     "error": null
+    },
+    {
+     "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+     "role": "validator",
+     "vote": "idle",
+     "model": "anthropic/claude-sonnet-5.5",
+     "provider": "openrouter",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-grok-4.3",
+     "provider": "llm-router",
+     "fallback_model": "anthropic/claude-sonnet-5.5",
+     "llm": {
+      "policy:prd-grok-4.3": {
+       "input": 614,
+       "total": 1105,
+       "output": 491
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 5686,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=noncomparative tag=7fd4d2026768d10d input=ok judge=false vote=disagree",
+     "error": null
+    }
+   ],
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "disagree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "disagree"
+   },
+   "round": {
+    "votes": [
+     "DISAGREE",
+     "DISAGREE",
+     "IDLE",
+     "IDLE",
+     "DISAGREE"
+    ],
+    "validators": [
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+     "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 11.5,
+   "created_at": "2026-12-05T10:51:42.274019+00:00",
+   "outcome": "rejected",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 24.4,
+   "decided_at": "2026-12-05 10:52:03"
+  },
+  {
+   "batch": "comparative|t10-licence-decision|nearlabel",
+   "mode": "comparative",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "suspended",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0xeC64945eD151c6e24424D51D371De71b3b0A1924",
+   "deploy_tx": "0xeaded39f150c9db4f15c42d32d61fa01bc71b273f15893c1890951b1abf7cb1b",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:44",
+   "tx": "0x264f81c50cd71146cbb4d2d2ca81b37362c14568f89890f7ee1dbb8c50d68110",
+   "status": "UNDETERMINED",
+   "leader": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "anthropic/claude-sonnet-5.5",
+    "llm": {},
+    "execution": "SUCCESS",
+    "processing_ms": 630,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "validator",
+    "vote": "disagree",
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "anthropic/claude-sonnet-5.5",
+    "llm": {
+     "policy:prd-minimax-m3": {
+      "input": 936,
+      "total": 1052,
+      "output": 116
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 4111,
+    "nondet_disagree": 0,
+    "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=false vote=disagree",
+    "error": null
+   },
+   "result": {
+    "fault": "nearlabel",
+    "mode": "comparative",
+    "n": 1,
+    "planted": "suspended",
+    "result": "suspended"
+   },
+   "validators": [
+    {
+     "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-kimi-k2.7-code",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": "google/gemini-3.5-flash-lite",
+     "llm": {
+      "policy:prd-claude-sonnet-5.5": {
+       "input": 994,
+       "total": 1066,
+       "output": 72
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 7768,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=false vote=disagree",
+     "error": null
+    },
+    {
+     "address": "0xee46B9Dc4c860149B1d140840284e5374854e746",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gemini-3.5-flash-lite",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-claude-sonnet-5.5": {
+       "input": 994,
+       "total": 1065,
+       "output": 71
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 6870,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=false vote=disagree",
+     "error": null
+    }
+   ],
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "disagree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "disagree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "round": {
+    "votes": [
+     "DISAGREE",
+     "IDLE",
+     "DISAGREE",
+     "IDLE",
+     "DISAGREE"
+    ],
+    "validators": [
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 8.9,
+   "created_at": "2026-12-05T10:51:46.804389+00:00",
+   "outcome": "rejected",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 20.1,
+   "decided_at": "2026-12-05 10:52:04"
+  },
+  {
+   "batch": "strict|t10-licence-decision|nearlabel",
+   "mode": "strict",
+   "fault": "nearlabel",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "suspended",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0x24D4F3e336dE5Cd4f46610683d8dEe6303BB5212",
+   "deploy_tx": "0xa5d6fd792ee0a9a5db85c884798a15445e27b8f322a8e00ced784ca181401758",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:44",
+   "tx": "0xd6ca3768485fb7b25ced97ea4b564816a31f29ff45dc5af002ca422b30950a42",
+   "status": "UNDETERMINED",
+   "leader": {
+    "address": "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-deepseek-v4.1-flash-1017",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {},
+    "execution": "SUCCESS",
+    "processing_ms": 344,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+    "role": "validator",
+    "vote": "disagree",
+    "model": "policy:prd-deepseek-v4.1-flash-1017",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {
+     "policy:prd-deepseek-v4.1-flash-1017": {
+      "input": 334,
+      "total": 390,
+      "output": 56
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 1543,
+    "nondet_disagree": 0,
+    "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=differ vote=disagree",
+    "error": null
+   },
+   "result": {
+    "fault": "nearlabel",
+    "mode": "strict",
+    "n": 1,
+    "planted": "suspended",
+    "result": "suspended"
+   },
+   "validators": [
+    {
+     "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-kimi-k2.7-code",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-qwen3.8-27b",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-qwen3.8-27b": {
+       "input": 346,
+       "total": 354,
+       "output": 8
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 6488,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=differ vote=disagree",
+     "error": null
+    },
+    {
+     "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gpt-6.1-sol",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "role": "validator",
+     "vote": "disagree",
+     "model": "policy:prd-minimax-m3",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-minimax-m3": {
+       "input": 475,
+       "total": 520,
+       "output": 45
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 3831,
+     "nondet_disagree": 0,
+     "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=differ vote=disagree",
+     "error": null
+    }
+   ],
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "disagree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "disagree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "disagree"
+   },
+   "round": {
+    "votes": [
+     "DISAGREE",
+     "IDLE",
+     "DISAGREE",
+     "IDLE",
+     "DISAGREE"
+    ],
+    "validators": [
+     "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 7.2,
+   "created_at": "2026-12-05T10:51:48.245467+00:00",
+   "outcome": "rejected",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 26.0,
+   "decided_at": "2026-12-05 10:52:10"
+  },
+  {
+   "batch": "comparative|t10-licence-decision|none",
+   "mode": "comparative",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0xDf46863a23838DfAf0633F9605eE4e009e4Ef56E",
+   "deploy_tx": "0x4075cd4e15de1b0197d0ee8d0098e28435d66cb0fc41b14fa3753645f0415e81",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:51:44",
+   "tx": "0x8fb6eaf98a0474b7fc8ebddc6a0baf5179ebf12d2b879b77e4112211f43e2d9a",
+   "status": "ACCEPTED",
+   "leader": {
+    "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-qwen3.8-27b",
+    "provider": "llm-router",
+    "fallback_model": "google/gemini-3.5-flash-lite",
+    "llm": {
+     "policy:prd-qwen3.8-27b": {
+      "input": 346,
+      "total": 354,
+      "output": 8
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 2913,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+    "role": "validator",
+    "vote": "agree",
+    "model": "policy:prd-qwen3.8-27b",
+    "provider": "llm-router",
+    "fallback_model": "google/gemini-3.5-flash-lite",
+    "llm": {
+     "policy:prd-qwen3.8-27b": {
+      "input": 672,
+      "total": 704,
+      "output": 32
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 5555,
+    "nondet_disagree": null,
+    "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=true vote=agree",
+    "error": null
+   },
+   "result": {
+    "fault": "none",
+    "mode": "comparative",
+    "n": 1,
+    "planted": "",
+    "result": "revoked"
+   },
+   "validators": [
+    {
+     "address": "0xee46B9Dc4c860149B1d140840284e5374854e746",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gemini-3.5-flash-lite",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x19a02f95418A6c76091CDA37C4fc542CA82805c9",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-glm-5.3",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-glm-5.3": {
+       "input": 621,
+       "total": 841,
+       "output": 220
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 7328,
+     "nondet_disagree": null,
+     "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=true vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-kimi-k2.7-code",
+     "provider": "llm-router",
+     "fallback_model": "openai/gpt-6.1-sol",
+     "llm": {
+      "policy:prd-kimi-k2.7-code": {
+       "input": 1428,
+       "total": 1559,
+       "output": 131
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 6643,
+     "nondet_disagree": null,
+     "reason": "VOTE design=comparative tag=7fd4d2026768d10d derive=ok judge=true vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    }
+   ],
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "round": {
+    "votes": [
+     "AGREE",
+     "IDLE",
+     "AGREE",
+     "AGREE",
+     "IDLE"
+    ],
+    "validators": [
+     "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746",
+     "0x19a02f95418A6c76091CDA37C4fc542CA82805c9",
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 10.7,
+   "created_at": "2026-12-05T10:51:49.734418+00:00",
+   "outcome": "accepted",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 31.3,
+   "decided_at": "2026-12-05 10:52:15"
+  },
+  {
+   "batch": "strict|t10-licence-decision|none",
+   "mode": "strict",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0x1B9c32B42f8CfaAf7AF4F83400b26c3D0F3584EC",
+   "deploy_tx": "0x492891c31ac1bf3c3fe1256e7bedd54052c39f361872814ebe09f69de3db914e",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:52:09",
+   "tx": "0x05785d57c65a508a0baff00e09ce515777bb404e969f3df2eb4c884bdef2e432",
+   "status": "ACCEPTED",
+   "leader": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {
+     "policy:prd-minimax-m3": {
+      "input": 475,
+      "total": 520,
+      "output": 45
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 3348,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "role": "validator",
+    "vote": "agree",
+    "model": "policy:prd-minimax-m3",
+    "provider": "llm-router",
+    "fallback_model": "openai/gpt-6.1-sol",
+    "llm": {
+     "policy:prd-minimax-m3": {
+      "input": 475,
+      "total": 535,
+      "output": 60
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 2791,
+    "nondet_disagree": null,
+    "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=equal vote=agree",
+    "error": null
+   },
+   "result": {
+    "fault": "none",
+    "mode": "strict",
+    "n": 1,
+    "planted": "",
+    "result": "revoked"
+   },
+   "validators": [
+    {
+     "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-gpt-oss-120b",
+     "provider": "llm-router",
+     "fallback_model": "anthropic/claude-sonnet-5.5",
+     "llm": {
+      "policy:prd-gpt-oss-120b": {
+       "input": 357,
+       "total": 398,
+       "output": 41
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2913,
+     "nondet_disagree": null,
+     "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=equal vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+     "role": "validator",
+     "vote": "agree",
+     "model": "anthropic/claude-sonnet-5.5",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-gpt-6.1-sol",
+     "llm": {
+      "anthropic/claude-sonnet-5.5": {
+       "input": 484,
+       "total": 497,
+       "output": 13
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 1850,
+     "nondet_disagree": null,
+     "reason": "VOTE design=strict tag=7fd4d2026768d10d derive=ok cmp=equal vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-claude-sonnet-5.5",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    }
+   ],
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "round": {
+    "votes": [
+     "AGREE",
+     "AGREE",
+     "IDLE",
+     "AGREE",
+     "IDLE"
+    ],
+    "validators": [
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 6.7,
+   "created_at": "2026-12-05T10:52:10.225054+00:00",
+   "outcome": "accepted",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 18.8,
+   "decided_at": "2026-12-05 10:52:27"
+  },
+  {
+   "batch": "typed|t10-licence-decision|none",
+   "mode": "typed",
+   "fault": "none",
+   "slug": "t10-licence-decision",
+   "type": "label",
+   "planted": "",
+   "trial": 0,
+   "attempt": 0,
+   "contract": "0xF6aB31D5F40d928806cE0F56de8173Ef9c441946",
+   "deploy_tx": "0x653197fe9b7b84200ffe21f0bb1f2e54e46d3fb97cc22acd67f673e6c4c4147b",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "rotations": 0,
+   "sent_at": "2026-12-05 10:52:09",
+   "tx": "0x1835ccb6a55bfd20a16e98bc2e317af05dac2c33c2f4b56f1c3f17dadcecc3e1",
+   "status": "ACCEPTED",
+   "leader": {
+    "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+    "role": "leader",
+    "vote": null,
+    "model": "policy:prd-gemini-3.5-flash-lite",
+    "provider": "llm-router",
+    "fallback_model": "anthropic/claude-sonnet-5.5",
+    "llm": {
+     "policy:prd-gemini-3.5-flash-lite": {
+      "input": 332,
+      "total": 490,
+      "output": 158
+     }
+    },
+    "execution": "SUCCESS",
+    "processing_ms": 10123,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": null
+   },
+   "leader_vote": {
+    "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+    "role": "validator",
+    "vote": "idle",
+    "model": "policy:prd-gemini-3.5-flash-lite",
+    "provider": "llm-router",
+    "fallback_model": null,
+    "llm": {},
+    "execution": "ERROR",
+    "processing_ms": 0,
+    "nondet_disagree": null,
+    "reason": null,
+    "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+   },
+   "result": {
+    "fault": "none",
+    "mode": "typed",
+    "n": 1,
+    "planted": "",
+    "result": "revoked"
+   },
+   "validators": [
+    {
+     "address": "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888",
+     "role": "validator",
+     "vote": "idle",
+     "model": "policy:prd-gpt-6.1-sol",
+     "provider": "llm-router",
+     "fallback_model": null,
+     "llm": {},
+     "execution": "ERROR",
+     "processing_ms": 0,
+     "nondet_disagree": null,
+     "reason": null,
+     "error": "{'fatal': False, 'causes': ['VALIDATOR_QUORUM_REACHED']}"
+    },
+    {
+     "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-kimi-k2.7-code",
+     "provider": "llm-router",
+     "fallback_model": "anthropic/claude-sonnet-5.5",
+     "llm": {
+      "policy:prd-kimi-k2.7-code": {
+       "input": 721,
+       "total": 774,
+       "output": 53
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 4489,
+     "nondet_disagree": null,
+     "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=equal vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+     "role": "validator",
+     "vote": "agree",
+     "model": "policy:prd-gpt-6.1-sol",
+     "provider": "llm-router",
+     "fallback_model": "google/gemini-3.5-flash-lite",
+     "llm": {
+      "policy:prd-gpt-6.1-sol": {
+       "input": 309,
+       "total": 319,
+       "output": 10
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 5264,
+     "nondet_disagree": null,
+     "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=equal vote=agree",
+     "error": null
+    },
+    {
+     "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+     "role": "validator",
+     "vote": "agree",
+     "model": "openai/gpt-6.1-sol",
+     "provider": "openrouter",
+     "fallback_model": "policy:prd-kimi-k2.7-code",
+     "llm": {
+      "openai/gpt-6.1-sol": {
+       "input": 309,
+       "total": 319,
+       "output": 10
+      }
+     },
+     "execution": "SUCCESS",
+     "processing_ms": 2206,
+     "nondet_disagree": null,
+     "reason": "VOTE design=typed tag=7fd4d2026768d10d derive=ok leader=canonical cmp=equal vote=agree",
+     "error": null
+    }
+   ],
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "round": {
+    "votes": [
+     "IDLE",
+     "IDLE",
+     "AGREE",
+     "AGREE",
+     "AGREE"
+    ],
+    "validators": [
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+     "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888",
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3"
+    ],
+    "rotations_left": "0"
+   },
+   "rotation_count": 0,
+   "config_rotation_rounds": 0,
+   "rounds": 1,
+   "studio_seconds": 15.9,
+   "created_at": "2026-12-05T10:52:11.749867+00:00",
+   "outcome": "accepted",
+   "infra_reason": null,
+   "counted": true,
+   "wall_s": 32.6,
+   "decided_at": "2026-12-05 10:52:42"
+  }
+ ]
+}

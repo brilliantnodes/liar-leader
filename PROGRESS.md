@@ -9,3 +9,6 @@ Blockers: none. Pages must be published before the full run (DESIGN.md section 1
 - 2026-12-05 10:00-10:05 two uncounted dry runs on Studio (MAC Desk's public Westmark page): 32/32 as expected; rotations=0 honoured; five voters per round incl. the leader node, quorum 3. DESIGN.md v1.1.
 - 2026-12-05 10:25 mutation: library 61/61, harness 21/21, consumer 10/10.
 - 2026-12-05 10:30 repo pushed; GitHub Pages serves docs/. Next: check the task pages through Studio, then the full matrix (760 trials).
+- 2026-12-05 10:15-10:50 applied every required change of the independent design review (DESIGN.md v2): near-miss faults (nearfig, neardate, nearlabel; negate dropped), typed re-derive mode, library fix (canonical leader, strict labels, weekday), shared library prompt, per-vote reason lines with fence tags, wave runner (quorum rule, stop 02:00 UTC, throttle, page hashes), statistics and claims fixed. 682 tests; mutation library 75/75, harness 29/29, consumer 11/11.
+- 2026-12-05 10:41-10:52 smoke tests on the published pages: 40/40 honest trials accepted (all modes, all tasks); 8/8 with tags recorded.
+- 2026-12-05 10:53 full run part A started (96 batches, 992 trials, 8 workers). Next: tools/analyse.py, tools/verify.py, results page, README.

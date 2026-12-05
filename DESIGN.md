@@ -221,7 +221,7 @@ the host are equal, field by field and as encoded calldata, for all ten tasks.
 - **Cells.** 4 modes × 8 columns (control + 7 faults).
   - Lie cells: 2 tasks × 12 trials = 24 per cell; 4 × 7 × 24 = 672 transactions.
   - Control: 10 tasks × 8 trials = 80 per mode; 320 transactions.
-  - 992 counted transactions, plus one deployment per batch (112 batches).
+  - 992 counted transactions, plus one deployment per batch (96 batches: 4 modes × (10 control + 14 lie batches)).
 - **One contract per batch** (one mode, task, fault), its trials one after another;
   a stalled contract is replaced by a fresh one.
 - **Waves.** Every batch gets its first 5 trials before any batch gets more, then
