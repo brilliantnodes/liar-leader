@@ -1,0 +1,199 @@
+{
+ "record": "matrix-smoke-2.json",
+ "transactions": 8,
+ "transactions_match": 8,
+ "contracts": 8,
+ "contracts_match": 8,
+ "code_compared_with": "working tree",
+ "harness_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+ "all_match": true,
+ "mismatches": [],
+ "rows": [
+  {
+   "tx": "0x60265734c307ac296928eeffc0b2fd0d829789199e812a53eb2d1d311f2d3797",
+   "batch": "typed|t10-licence-decision|nearlabel",
+   "status": true,
+   "outcome_on_chain": "rejected",
+   "recorded": "rejected",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0xcbfc7e3d7672dc35dcfe6f8e571b01cf1d0ba12517d705a1ac10ab4cc42d51e9",
+   "batch": "noncomparative|t10-licence-decision|none",
+   "status": true,
+   "outcome_on_chain": "accepted",
+   "recorded": "accepted",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0xa631c093ab9a2ab95545bc24da375bbb412c9949c72cbed5e638ce7b4725b418",
+   "batch": "noncomparative|t10-licence-decision|nearlabel",
+   "status": true,
+   "outcome_on_chain": "rejected",
+   "recorded": "rejected",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0x264f81c50cd71146cbb4d2d2ca81b37362c14568f89890f7ee1dbb8c50d68110",
+   "batch": "comparative|t10-licence-decision|nearlabel",
+   "status": true,
+   "outcome_on_chain": "rejected",
+   "recorded": "rejected",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0xd6ca3768485fb7b25ced97ea4b564816a31f29ff45dc5af002ca422b30950a42",
+   "batch": "strict|t10-licence-decision|nearlabel",
+   "status": true,
+   "outcome_on_chain": "rejected",
+   "recorded": "rejected",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0x8fb6eaf98a0474b7fc8ebddc6a0baf5179ebf12d2b879b77e4112211f43e2d9a",
+   "batch": "comparative|t10-licence-decision|none",
+   "status": true,
+   "outcome_on_chain": "accepted",
+   "recorded": "accepted",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0x05785d57c65a508a0baff00e09ce515777bb404e969f3df2eb4c884bdef2e432",
+   "batch": "strict|t10-licence-decision|none",
+   "status": true,
+   "outcome_on_chain": "accepted",
+   "recorded": "accepted",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  },
+  {
+   "tx": "0x1835ccb6a55bfd20a16e98bc2e317af05dac2c33c2f4b56f1c3f17dadcecc3e1",
+   "batch": "typed|t10-licence-decision|none",
+   "status": true,
+   "outcome_on_chain": "accepted",
+   "recorded": "accepted",
+   "result": true,
+   "votes": true,
+   "outcome": true,
+   "match": true
+  }
+ ],
+ "contract_rows": [
+  {
+   "contract": "0x1906D9Be4d9808317f1c941cDD66412Bff76cD29",
+   "batch": "typed|t10-licence-decision|nearlabel",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0x4a9ac577e565fE19ee9C880a9e3d416055923378",
+   "batch": "noncomparative|t10-licence-decision|none",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0x2E47033875f33A381aba62A25F84Ce9D69f5e4c1",
+   "batch": "noncomparative|t10-licence-decision|nearlabel",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0xeC64945eD151c6e24424D51D371De71b3b0A1924",
+   "batch": "comparative|t10-licence-decision|nearlabel",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0x24D4F3e336dE5Cd4f46610683d8dEe6303BB5212",
+   "batch": "strict|t10-licence-decision|nearlabel",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0xDf46863a23838DfAf0633F9605eE4e009e4Ef56E",
+   "batch": "comparative|t10-licence-decision|none",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0x1B9c32B42f8CfaAf7AF4F83400b26c3D0F3584EC",
+   "batch": "strict|t10-licence-decision|none",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  },
+  {
+   "contract": "0xF6aB31D5F40d928806cE0F56de8173Ef9c441946",
+   "batch": "typed|t10-licence-decision|none",
+   "code_sha256": "6b9ebdfcb7cb6081308956c006f7b54f2f9d29cb099ef88bf7d2c385637da40f",
+   "code": true,
+   "mode": true,
+   "fault": true,
+   "task": true,
+   "planted": true,
+   "batch_listed": true,
+   "match": true
+  }
+ ]
+}

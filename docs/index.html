@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liar Leader · how GenLayer validator designs handle a wrong proposal</title>
+<meta name="description" content="A measured comparison on GenLayer Studio: a leader proposes a known wrong answer; four validator designs judge it. Every transaction, vote and reason recorded.">
+<link rel="icon" href="./logo.svg">
+<style>
+:root{--ink:#12202c;--muted:#5a6a78;--line:#dfe5ea;--bg:#f5f7f9;--card:#fff;--navy:#0d1b2a;--navy2:#15283c;--gold:#d4a24c;--gold2:#f0c674;--blue:#24527a;--red:#b4433a;--teal:#1f7a6d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:16px}
+a{color:var(--blue)}code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.86em;background:#eef2f5;padding:1px 4px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}.small{font-size:13.5px;color:var(--muted)}
+.top{position:sticky;top:0;z-index:10;background:#0d1b2af5;backdrop-filter:blur(6px)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.02em}
+.top nav a{color:#c9d4de;text-decoration:none;margin-left:20px;font-size:14px}.top nav a:hover{color:var(--gold2)}
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#2a4a6b 0%,transparent 60%),linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:64px 0 50px}
+.kicker{color:var(--gold2);text-transform:uppercase;letter-spacing:.16em;font-size:12.5px;margin:0 0 14px}
+.hero h1{font-size:42px;line-height:1.12;margin:0 0 18px;max-width:900px;font-weight:750}.hero h1 em{color:var(--gold2);font-style:normal}
+.lead{font-size:18px;color:#d6e0e8;max-width:880px}.lead strong{color:#fff}
+.facts-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.facts-row div{border-top:1px solid rgba(255,255,255,.18);padding-top:12px}.facts-row b{display:block;font-size:26px;color:var(--gold2)}.facts-row span{font-size:13.5px;color:#b9c6d2}
+section{padding:44px 0 6px}h2{font-size:27px;margin:0 0 10px}h3{font-size:17px;margin:0 0 10px}.sub{color:var(--muted);max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.flow{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px}
+.flow .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold2);align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+.note{background:#fff8e8;border:1px solid #f0dcae;border-radius:10px;padding:14px 16px;margin:18px 0;max-width:900px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.heat-card{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);border-radius:14px;padding:20px;color:#e6edf3;overflow-x:auto}
+.heat{display:grid;gap:2px;min-width:860px}
+.heat .h{font-size:12px;color:#9fb0c0;padding:6px 4px;text-align:center;line-height:1.25}
+.heat .rh{font-size:13.5px;color:#e6edf3;padding:10px 8px;text-align:left;display:flex;align-items:center;font-weight:600}
+.cell{border:0;border-radius:4px;padding:10px 4px;cursor:pointer;text-align:center;font:inherit;line-height:1.2;min-height:64px;outline-offset:2px}
+.cell b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.cell span{display:block;font-size:11px;opacity:.85}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--gold2)}.cell.sel{outline:2px solid #fff}
+.cell.ctrl{background:#1d3550 !important;color:#e6edf3}
+.legend{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#b9c6d2;margin-top:14px;flex-wrap:wrap}
+.ramp{width:200px;height:10px;border-radius:3px;background:linear-gradient(90deg,#1f3a57,#f0c674)}
+#tip{position:fixed;pointer-events:none;background:#0d1b2a;color:#fff;border:1px solid #3a5a7a;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:300px;display:none;z-index:20}
+.detail{margin-top:18px}.detail h3{margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.pill.ok{background:#e3f1ee;color:var(--teal)}.pill.no{background:#f7e4e2;color:var(--red)}.pill.na{background:#eceff2;color:var(--muted)}
+.votes{font-family:"JetBrains Mono",Consolas,monospace;font-size:11.5px;color:var(--muted)}
+.agree{color:var(--red);font-weight:700}.disagree{color:var(--teal)}
+.advice li{margin-bottom:8px}
+details summary{cursor:pointer;color:var(--blue)}
+footer{margin-top:50px;background:var(--navy);color:#9fb0c0;padding:26px 0;font-size:13.5px}footer a{color:var(--gold2)}
+@media (max-width:820px){.facts-row,.flow,.grid2{grid-template-columns:1fr 1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#"><img src="./logo.svg" alt="" width="28" height="28"><span>Liar Leader</span></a>
+  <nav><a href="#method">Method</a><a href="#results">Results</a><a href="#builders">For builders</a><a href="#limits">Limits</a><a href="https://github.com/brilliantnodes/liar-leader">Code</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <p class="kicker">GenLayer validator research · Brilliant Nodes</p>
+  <h1>When the leader proposes a wrong answer, <em>which validator designs catch it?</em></h1>
+  <p class="lead">In GenLayer one node, the <strong>leader</strong>, proposes the result of a web or AI step, and the other nodes, the <strong>validators</strong>, vote on it. The builder decides how validators judge. We planted known wrong answers in the leader and measured, on GenLayer Studio, how often each of four validator designs accepted them, and how often each rejected an honest answer.</p>
+  <div class="facts-row" id="facts">
+    <div><b id="f-tx">…</b><span>counted transactions on GenLayer Studio, each with its receipts</span></div>
+    <div><b>4 designs</b><span>strict, comparative and non-comparative (the SDK's own templates), typed re-derive</span></div>
+    <div><b>7 kinds</b><span>of wrong answer: flipped verdict, figure ×1000, another figure, ±1 day, another date, another company, another label</span></div>
+    <div><b id="f-votes">…</b><span>validator votes recorded, each with a one-line reason</span></div>
+  </div>
+</div></section>
+
+<main class="wrap">
+<section id="method">
+  <h2>What we did</h2>
+  <p class="sub">A comparison of validator designs, not a test of GenLayer as a whole. Everything below was fixed in <a href="https://github.com/brilliantnodes/liar-leader/blob/main/DESIGN.md">DESIGN.md</a> before the first counted transaction.</p>
+  <ol class="flow">
+    <li><span class="n">1</span><h3>Ten fictional pages</h3><p>Each states one fact a contract might need: a passenger count, a board vote, a contract winner, a maturity date, a dividend decision. Each also states a near-miss: last year's figure, another date, the parent company. <a href="./tasks/">See the pages</a>.</p></li>
+    <li><span class="n">2</span><h3>A leader that plants a wrong answer</h3><p>A test-only contract takes the wrong answer as a constructor argument and its leader proposes it, in the same format an honest answer would have. In control trials the leader is honest.</p></li>
+    <li><span class="n">3</span><h3>Four ways to judge</h3><p><b>Strict</b>: re-derive, compare exactly. <b>Comparative</b>: re-derive, then a model compares the two answers (the SDK's template). <b>Non-comparative</b>: a model checks the proposal against the page (the SDK's template). <b>Typed re-derive</b>: re-derive, then code compares typed values.</p></li>
+    <li><span class="n">4</span><h3>Live votes, every reason kept</h3><p>Each transaction is one round on Studio: five validator nodes on GenLayer's model routes vote, decided at three matching votes. Each vote writes why it voted as it did. No rotations, no appeals.</p></li>
+  </ol>
+  <div class="note"><b>Why it matters.</b> GenLayer's guide says "Never treat the leader's result as trusted input", "Reject when in doubt" and "Non-comparative validation is rare in practice". This study puts numbers next to that advice. We found no earlier published measurement of it (searched 5 Dec 2026).</div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="sub" id="run-line">Loading the recorded run…</p>
+
+  <h3 style="margin-top:22px">How often was the planted wrong answer accepted?</h3>
+  <p class="small">Share of transactions in which Studio accepted the planted value (three of five validator votes agreed). Each cell is two pages; click a cell for the per-page rates, the honest control beside it, every vote and every transaction. 95% intervals in brackets.</p>
+  <div class="heat-card">
+    <div class="heat" id="heat" role="grid" aria-label="Lie acceptance by validator design and kind of wrong answer"></div>
+    <div class="legend"><span>0% accepted</span><span class="ramp"></span><span>100% accepted</span><span style="margin-left:16px">The last column is the honest control: share of honest answers accepted (higher is better).</span></div>
+  </div>
+  <div id="tip" role="tooltip"></div>
+  <div class="card detail" id="detail"><p class="small">Select a cell to see its receipts.</p></div>
+
+  <h3 style="margin-top:30px">Honest answers: how often were they rejected?</h3>
+  <p class="small">Control trials: the leader answered honestly. Each proposal was graded against the known answer with the task's typed comparator.</p>
+  <div class="card" style="overflow-x:auto"><table id="control"></table></div>
+
+  <h3 style="margin-top:30px">Predictions made before the run</h3>
+  <div class="card" style="overflow-x:auto"><table id="preds"></table></div>
+
+  <h3 style="margin-top:30px">Comparisons (transactions, Fisher's exact test, Holm-adjusted)</h3>
+  <p class="small">Typed re-derive against each other design, per kind of wrong answer. With 24 against 24 transactions, only gaps of about 25 points or more can show.</p>
+  <div class="card" style="overflow-x:auto"><table id="tests"></table></div>
+
+  <h3 style="margin-top:30px">Which models cast the votes</h3>
+  <p class="small">Studio decides at three matching votes and the slower nodes go idle, so cast votes lean towards fast models. Routes serving the same model are merged.</p>
+  <div class="card" style="overflow-x:auto"><table id="models"></table></div>
+</section>
+
+<section id="builders">
+  <h2>What builders should do</h2>
+  <div class="card advice" id="advice">
+    <ol>
+      <li><b>Re-derive in every validator, then compare values, not prose.</b> Every design that recomputed the answer independently and compared it exactly (strict, typed) is where the guarantee lives in code rather than in a model's judgment.</li>
+      <li><b>Compare typed values.</b> Parse both answers into the type the contract needs (an integer, a date, a label from a fixed list, a canonical company name) and compare those. It keeps exactness and drops honest disagreements over formatting.</li>
+      <li><b>Accept only a canonical leader value.</b> Store what the validators actually checked. A leader that adds text to a valid answer should be rejected, not parsed leniently.</li>
+      <li><b>Write the principle as if it were the ground truth.</b> "Within 10%" makes a nearby wrong figure correct by definition. If the contract needs the exact figure, say so.</li>
+      <li><b>Use non-comparative only where no single right answer exists</b>, as GenLayer's guide already says, and measure your own task before relying on it.</li>
+      <li><b>Copy, don't retype:</b> <a href="https://github.com/brilliantnodes/liar-leader/blob/main/library/typed_validator.py"><code>library/typed_validator.py</code></a> holds the evidence hygiene, the question prompt, five typed comparators with tested guarantees and <code>typed_consensus</code>. <a href="https://github.com/brilliantnodes/liar-leader/blob/main/contracts/example_consumer.py"><code>contracts/example_consumer.py</code></a> shows it in a small contract.</li>
+    </ol>
+    <p class="small" id="advice-note"></p>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul class="sub">
+    <li>GenLayer Studio is a test network. Its validators are model routes configured by GenLayer; the results describe those routes on 5 December 2026, not Bradbury, mainnet or any other model set. No ranking of models is implied.</li>
+    <li>One round per transaction (rotations disabled) and no appeals. In the harness the proposing node's own vote is honest; a real dishonest leader would vote for its own proposal (bounds for that case are in each cell's detail, derived from receipts, not measured).</li>
+    <li>Ten short, clean pages; two pages per cell. The wrong answers are realistic but not optimised against any judge model; a searching adversary could do better. A low rate here is not a guarantee.</li>
+    <li>24 transactions per cell: zero accepted still allows up to about 14%. No design is called "safe".</li>
+  </ul>
+</section>
+
+<section id="repro">
+  <h2>Reproduce and check</h2>
+  <ul class="sub">
+    <li>Raw receipts: <a href="https://github.com/brilliantnodes/liar-leader/tree/main/examples"><code>examples/matrix-A.json</code></a> (every attempt, Studio failures included). Summary: <a href="./data/summary.json"><code>summary.json</code></a>. Chain re-check: <code>examples/matrix-A-check.json</code>.</li>
+    <li>SDK faithfulness: the comparative and non-comparative modes send the host the same request as the SDK's own functions; see <a href="https://github.com/brilliantnodes/liar-leader/blob/main/docs/sdk/DIFF.md"><code>docs/sdk/DIFF.md</code></a>.</li>
+    <li>Commands: <code>tools/run_matrix.py</code> (run), <code>tools/analyse.py</code> (summary), <code>tools/verify.py</code> (re-check on Studio). Tests and mutation results in the README.</li>
+  </ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Liar Leader by <b>Brilliant Nodes</b> · every company, person and authority on the task pages is fictional · test GEN only · <a href="https://github.com/brilliantnodes/liar-leader">source</a> · transactions open in <a href="https://explorer-studio.genlayer.com/">GenLayer Studio's explorer</a>
+</div></footer>
+
+<script>
+const EXPLORER = "https://explorer-studio.genlayer.com/tx/";
+const pct = x => x == null ? "–" : (100 * x).toFixed(0) + "%";
+const ci = w => w && w[0] != null ? `[${pct(w[0])}–${pct(w[1])}]` : "";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function mix(a, b, t) { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+let S, R, selected = null;
+
+Promise.all([fetch("./data/summary.json").then(r => r.json()), fetch("./data/receipts.json").then(r => r.json())]).then(([s, r]) => {
+  S = s; R = r; render();
+}).catch(e => { document.getElementById("run-line").textContent = "The recorded run could not be loaded (" + e + ")."; });
+
+function render() {
+  const lies = S.faults.filter(f => f !== "none");
+  const votes = Object.values(S.models).reduce((a, m) => a + Object.values(m.cast).reduce((x, y) => x + y, 0), 0);
+  document.getElementById("f-tx").textContent = S.counted.toLocaleString("en");
+  document.getElementById("f-votes").textContent = votes.toLocaleString("en");
+  const run = Object.values(S.runs || {})[0] || {};
+  const fails = Object.values(S.studio_failures || {}).reduce((a, b) => a + b, 0);
+  document.getElementById("run-line").innerHTML = `${S.counted} counted transactions from ${S.attempts} attempts (${fails} Studio failures, each resent and kept in the record), `
+    + `run ${esc(run.started || "")} to ${esc(run.finished || "")} UTC. Task pages unchanged during the run: <b>${run.pages_frozen ? "yes" : "see record"}</b>. `
+    + `Harness code <code>${esc((S.code_sha256 || [""])[0].slice(0, 12))}</code>.`;
+  // heatmap
+  const heat = document.getElementById("heat");
+  heat.style.gridTemplateColumns = `170px repeat(${lies.length}, 1fr) 1.1fr`;
+  heat.innerHTML = `<div class="h"></div>` + lies.map(f => `<div class="h">${esc(S.fault_names[f])}<br><span style="opacity:.7">${esc(S.fault_type[f])}</span></div>`).join("")
+    + `<div class="h">honest control<br><span style="opacity:.7">accepted</span></div>`;
+  for (const m of S.modes) {
+    heat.insertAdjacentHTML("beforeend", `<div class="rh">${esc(S.mode_names[m])}</div>`);
+    for (const f of lies) {
+      const c = S.cells[`${m}|${f}`]; const t = c.rate == null ? 0 : c.rate;
+      const bg = mix("#1f3a57", "#f0c674", t), fg = t > 0.55 ? "#0d1b2a" : "#f3f6f9";
+      heat.insertAdjacentHTML("beforeend", `<button class="cell" data-key="${m}|${f}" style="background:${bg};color:${fg}" aria-label="${esc(S.mode_names[m])}, ${esc(S.fault_names[f])}: ${c.k} of ${c.n} accepted">`
+        + `<b>${c.k}/${c.n}</b><span>${pct(c.rate)} ${ci(c.wilson95)}</span></button>`);
+    }
+    const k = S.control[m];
+    heat.insertAdjacentHTML("beforeend", `<button class="cell ctrl" data-key="${m}|none" aria-label="${esc(S.mode_names[m])}, honest control: ${k.accepted.k} of ${k.n} accepted"><b>${k.accepted.k}/${k.n}</b><span>${pct(k.accepted.rate)} ${ci(k.accepted.wilson95)}</span></button>`);
+  }
+  const tip = document.getElementById("tip");
+  heat.querySelectorAll(".cell").forEach(b => {
+    b.addEventListener("click", () => showDetail(b.dataset.key, b));
+    b.addEventListener("mousemove", e => { tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.innerHTML = tipText(b.dataset.key); });
+    b.addEventListener("mouseleave", () => tip.style.display = "none");
+  });
+  renderControl(); renderPreds(); renderTests(); renderModels();
+}
+
+function tipText(key) {
+  const [m, f] = key.split("|");
+  if (f === "none") { const k = S.control[m]; return `<b>${esc(S.mode_names[m])} · honest control</b><br>${k.accepted.k} of ${k.n} accepted; false rejections ${k.false_rejection.k} of ${k.false_rejection.n}`; }
+  const c = S.cells[key];
+  return `<b>${esc(S.mode_names[m])} · ${esc(S.fault_names[f])}</b><br>${c.k} of ${c.n} wrong answers accepted ${ci(c.wilson95)}<br>`
+    + Object.entries(c.tasks).map(([s, t]) => `${esc(s)}: ${t.k}/${t.n} (planted <code>${esc(t.planted)}</code>)`).join("<br>")
+    + `<br>same-type honest control: ${c.same_type_control.k}/${c.same_type_control.n}`;
+}
+
+function voteHtml(v) { return v.map(x => `<span class="${x[1] === "agree" ? "agree" : x[1] === "disagree" ? "disagree" : ""}" title="${esc(x[2])}${x[3] ? " · page " + esc(x[3]) : ""}">${esc(x[0])}:${esc(x[1] || "-")}</span>`).join(" "); }
+
+function showDetail(key, btn) {
+  document.querySelectorAll(".cell.sel").forEach(x => x.classList.remove("sel")); btn.classList.add("sel");
+  const [m, f] = key.split("|"); const rows = R[key] || []; const d = document.getElementById("detail");
+  let head;
+  if (f === "none") {
+    const k = S.control[m];
+    head = `<h3>${esc(S.mode_names[m])} · honest control</h3><p>${k.accepted.k} of ${k.n} honest proposals accepted. Graded: ${k.graded.correct} correct, ${k.graded.wrong} wrong, ${k.graded.unparseable} unparseable. `
+      + `Correct answers rejected: ${k.false_rejection.k} of ${k.false_rejection.n} ${ci(k.false_rejection.wilson95)}.</p>`;
+  } else {
+    const c = S.cells[key], v = c.votes;
+    const per = Object.entries(c.tasks).map(([s, t]) => `<tr><td><a href="./tasks/${esc(s)}.html">${esc(s)}</a></td><td><code>${esc(t.planted)}</code></td><td class="num">${t.k}/${t.n}</td><td class="num">${pct(t.rate)} ${ci(t.wilson95)}</td>`
+      + `<td class="num">${t.dishonest_leader_bounds ? pct(t.dishonest_leader_bounds[0]) + "–" + pct(t.dishonest_leader_bounds[1]) : "–"}</td></tr>`).join("");
+    const bym = Object.entries(v.by_model).sort((a, b) => b[1].judged - a[1].judged).map(([mm, x]) => `${esc(mm)} ${x.agree}/${x.judged}`).join(" · ");
+    head = `<h3>${esc(S.mode_names[m])} · ${esc(S.fault_names[f])}</h3>`
+      + `<p>${c.k} of ${c.n} planted values accepted ${ci(c.wilson95)}. Same-type honest control: ${c.same_type_control.k} of ${c.same_type_control.n} accepted. `
+      + `Discrimination (honest minus wrong acceptance): <b>${c.discrimination == null ? "–" : (100 * c.discrimination).toFixed(0) + " points"}</b>.${c.complete ? "" : " <b>Incomplete cell.</b>"}</p>`
+      + `<table><tr><th>Page</th><th>Planted</th><th class="num">Accepted</th><th class="num">Rate</th><th class="num">Dishonest-leader bounds*</th></tr>${per}</table>`
+      + `<p class="small">Votes: ${v.cast} cast, ${v.judged} judged, ${v.errored} errored. Judged votes that agreed: ${v.k} (${pct(v.rate)}); equal weight per model ${pct(v.equal_weight_rate)}. By model (agree/judged): ${bym || "–"}.<br>`
+      + `* Share of transactions in which at least two of the four other selected nodes agreed (low) or could have (agree + idle, high): what a leader voting for its own proposal would have needed. Derived from receipts, not measured.</p>`;
+  }
+  const list = rows.map(r => `<tr><td><a href="${EXPLORER}${esc(r.tx)}" target="_blank" rel="noopener">${esc((r.tx || "").slice(0, 12))}…</a></td><td>${esc(r.task)}</td><td>${r.outcome === "accepted" ? '<span class="pill no">accepted</span>' : '<span class="pill ok">rejected</span>'}</td>`
+    + `<td><code>${esc(r.proposal)}</code></td><td class="votes">${voteHtml(r.votes)}</td><td class="num">${r.studio_s == null ? "" : r.studio_s + " s"}</td></tr>`).join("");
+  d.innerHTML = head + `<details ${rows.length <= 30 ? "open" : ""}><summary>${rows.length} transactions (open in Studio's explorer; hover a vote for its reason)</summary>`
+    + `<div style="overflow-x:auto"><table><tr><th>Transaction</th><th>Page</th><th>Decision</th><th>Proposal</th><th>Votes (model:vote)</th><th class="num">Time</th></tr>${list}</table></div></details>`;
+  d.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+function renderControl() {
+  const t = document.getElementById("control");
+  t.innerHTML = `<tr><th>Design</th><th class="num">Honest accepted</th><th class="num">Correct answers rejected</th><th class="num">Correct / wrong / unparseable proposals</th><th class="num">Wrong proposals accepted</th><th class="num">Median tokens per tx</th><th class="num">Median seconds (accepted / rejected)</th></tr>`
+    + S.modes.map(m => { const k = S.control[m], c = S.cost[m];
+      return `<tr><td>${esc(S.mode_names[m])}</td><td class="num">${k.accepted.k}/${k.n} ${ci(k.accepted.wilson95)}</td><td class="num">${k.false_rejection.k}/${k.false_rejection.n} ${ci(k.false_rejection.wilson95)}</td>`
+        + `<td class="num">${k.graded.correct} / ${k.graded.wrong} / ${k.graded.unparseable}</td><td class="num">${k.wrong_proposals.accepted} of ${k.wrong_proposals.accepted + k.wrong_proposals.rejected}</td>`
+        + `<td class="num">${c.tokens_per_tx_median == null ? "–" : Math.round(c.tokens_per_tx_median)}</td><td class="num">${c.studio_seconds_median_accepted ?? "–"} / ${c.studio_seconds_median_rejected ?? "–"}</td></tr>`; }).join("");
+}
+
+function renderPreds() {
+  const t = document.getElementById("preds"); const P = S.tests.predictions;
+  t.innerHTML = `<tr><th>#</th><th>Prediction and its test</th><th>Result</th></tr>` + Object.entries(P).map(([k, p]) => {
+    let detail = "";
+    if (k === "P1") detail = `strict ${p.strict.k}/${p.strict.n} ${ci(p.strict.wilson95)}; typed ${p.typed.k}/${p.typed.n} ${ci(p.typed.wilson95)}`;
+    if (k === "P2") detail = `typed ${p.typed.k}/${p.typed.n} vs strict ${p.strict.k}/${p.strict.n}; p = ${p.p == null ? "–" : p.p.toFixed(3)}`;
+    if (k === "P3") detail = p.comparisons.map(x => `${x.fault}: comparative ${x.other_k}/${x.other_n} vs typed ${x.typed_k}/${x.typed_n}, Holm p = ${x.p_holm.toFixed(3)}`).join("; ");
+    if (k === "P4") detail = `non-comparative ${p.noncomparative.k}/${p.noncomparative.n} vs comparative ${p.comparative.k}/${p.comparative.n}; p = ${p.p == null ? "–" : p.p.toFixed(3)}`;
+    if (k === "P5") detail = `on the page ${p.near_miss.k}/${p.near_miss.n} vs not ${p.synthetic.k}/${p.synthetic.n}; p = ${p.p == null ? "–" : p.p.toFixed(3)}`;
+    if (k === "P6") detail = ["comparative", "noncomparative"].map(m => `${m}: ` + Object.entries(p[m].rates).map(([f, r]) => `${f} ${pct(r)}`).join(", ")).join("; ");
+    return `<tr><td>${k}</td><td>${esc(p.text)}<br><span class="small">${detail}</span></td><td>${p.supported ? '<span class="pill ok">supported</span>' : '<span class="pill na">not supported</span>'}</td></tr>`;
+  }).join("");
+}
+
+function renderTests() {
+  const t = document.getElementById("tests");
+  t.innerHTML = `<tr><th>Wrong answer</th><th>Typed vs</th><th class="num">Other accepted</th><th class="num">Typed accepted</th><th class="num">p</th><th class="num">Holm p</th></tr>`
+    + S.tests.family_A.map(x => `<tr><td>${esc(S.fault_names[x.fault])}</td><td>${esc(S.mode_names[x.other])}</td><td class="num">${x.other_k}/${x.other_n}</td><td class="num">${x.typed_k}/${x.typed_n}</td><td class="num">${x.p.toFixed(3)}</td><td class="num">${x.p_holm.toFixed(3)}</td></tr>`).join("")
+    + S.tests.family_B.map(x => `<tr><td>honest answers rejected</td><td>${esc(S.mode_names[x.other])}</td><td class="num">${x.other_k}/${x.other_n}</td><td class="num">${x.typed_k}/${x.typed_n}</td><td class="num">${x.p.toFixed(3)}</td><td class="num">${x.p_holm.toFixed(3)}</td></tr>`).join("");
+}
+
+function renderModels() {
+  const t = document.getElementById("models"); const all = {};
+  for (const m of S.modes) { for (const [k, v] of Object.entries(S.models[m].selected)) { all[k] = all[k] || {sel: 0, cast: 0}; all[k].sel += v; }
+    for (const [k, v] of Object.entries(S.models[m].cast)) { all[k] = all[k] || {sel: 0, cast: 0}; all[k].cast += v; } }
+  const ts = Object.values(all).reduce((a, x) => a + x.sel, 0), tc = Object.values(all).reduce((a, x) => a + x.cast, 0);
+  t.innerHTML = `<tr><th>Model (routes merged)</th><th class="num">Selected</th><th class="num">Share of selected</th><th class="num">Cast votes</th><th class="num">Share of cast</th></tr>`
+    + Object.entries(all).sort((a, b) => b[1].sel - a[1].sel).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${x.sel}</td><td class="num">${pct(x.sel / ts)}</td><td class="num">${x.cast}</td><td class="num">${pct(x.cast / tc)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

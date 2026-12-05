@@ -197,6 +197,7 @@ def digest(t: dict) -> dict:
             "validators": [node(v) for v in cd.get("validators") or []], "votes": cd.get("votes") or {},
             "round": {"votes": lround.get("validator_votes_name"), "validators": lround.get("round_validators"),
                       "rotations_left": lround.get("rotations_left")},
+            "result_name": t.get("result_name"),
             "rotation_count": t.get("rotation_count"), "config_rotation_rounds": t.get("config_rotation_rounds"),
             "rounds": len(hist), "studio_seconds": round(end - mon["PENDING"], 1) if end and mon.get("PENDING") else None,
             "created_at": t.get("created_at")}
@@ -205,6 +206,8 @@ def digest(t: dict) -> dict:
 def classify(d: dict, planted: str):
     """(outcome, infra_reason): accepted / rejected / infra. A decision counts only with a quorum of real votes."""
     st, lx = d["status"], d["leader"]["execution"]
+    if st == "FINALIZED" and d.get("result_name") == "MAJORITY_DISAGREE":
+        st = "UNDETERMINED"  # read after the finality window: a rejected round, finalized as such
     votes = [v["vote"] for v in d["validators"] + ([d["leader_vote"]] if d.get("leader_vote") else [])]
     agree, disagree = votes.count("agree"), votes.count("disagree")
     if lx != "SUCCESS":
