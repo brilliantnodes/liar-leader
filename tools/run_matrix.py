@@ -52,7 +52,8 @@ DECIDED = ("ACCEPTED", "FINALIZED", "UNDETERMINED")
 DONE = DECIDED + ("CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT")
 MAX_ATTEMPTS = 4
 QUORUM = 3
-SEND_GAP = 1.5  # seconds between any two sends, across all workers
+SEND_GAP = 4.0  # seconds between any two sends, across all workers (Studio allows 500 requests an hour per account)
+BACKOFF = 300  # seconds a worker waits after Studio answers "rate limit exceeded"
 LOCK = threading.Lock()
 SEND_LOCK = threading.Lock()
 LAST_SEND = [0.0]
@@ -245,6 +246,11 @@ class Recorder:
 CONTRACTS = {}  # batch id -> (address, deploy tx, planted lie), reused across waves
 
 
+def limited(e) -> bool:
+    m = str(e)
+    return "-32029" in m or "ate limit" in m
+
+
 def run_batch(a, rec, code, code_sha, b, role, upto, stop_ts):
     c, acct = S.ACCTS[role]
     have = rec.counted(b["id"])
@@ -273,7 +279,7 @@ def run_batch(a, rec, code, code_sha, b, role, upto, stop_ts):
                 except Exception as e:
                     log(f"[{b['id']}] deploy failed ({str(e)[:120]}), try {k + 1} of 3")
                     addr = None
-                    time.sleep(10)
+                    time.sleep(BACKOFF if limited(e) else 10)
             if addr is None:
                 rec.add({"batch": b["id"], "mode": b["mode"], "fault": b["fault"], "slug": b["slug"], "type": b["type"], "trial": i,
                          "attempt": attempts.get(i, 0), "outcome": "infra", "infra_reason": "DEPLOY_FAILED", "counted": False, "at": utc()})
@@ -306,7 +312,8 @@ def run_batch(a, rec, code, code_sha, b, role, upto, stop_ts):
                 row.update(d)
                 row.update({"outcome": outcome, "infra_reason": why, "counted": outcome != "infra"})
         except Exception as e:
-            row.update({"tx": tx, "outcome": "infra", "infra_reason": "SEND_FAILED", "error": str(e)[:300], "counted": False})
+            row.update({"tx": tx, "outcome": "infra", "infra_reason": "RATE_LIMITED" if limited(e) and not tx else "SEND_FAILED",
+                        "error": str(e)[:300], "counted": False})
         row["wall_s"] = round(time.time() - t0, 1)
         row["decided_at"] = utc()
         rec.add(row)
@@ -315,6 +322,11 @@ def run_batch(a, rec, code, code_sha, b, role, upto, stop_ts):
         if row["counted"]:
             i += 1
             failures_in_row = 0
+            continue
+        if row["infra_reason"] == "RATE_LIMITED":  # nothing was sent: wait for Studio's hourly window, do not count the attempt
+            attempts[i] -= 1
+            log(f"[{b['id']}] rate limited; waiting {BACKOFF} s")
+            time.sleep(BACKOFF)
             continue
         failures_in_row += 1
         if row["infra_reason"] in ("STUDIO_STALL", "LEADER_ERROR") or failures_in_row >= 2:
@@ -343,7 +355,12 @@ def main():
     out = ROOT / "examples" / f"matrix-{a.part}.jsonl"
     rec = Recorder(out)
     roles = [f"w{i}" for i in range(a.workers)]
-    S.make_accounts(f"ll-{a.part}", roles, fund=a.fund)
+    resumed = bool(rec.rows)
+    if resumed:  # a resumed part keeps its own accounts (keys in LIVE_KEY_DIR) and every earlier attempt
+        for r in roles:
+            S.load_account(f"ll-{a.part}", r)
+    else:
+        S.make_accounts(f"ll-{a.part}", roles, fund=a.fund)
     c0 = S.ACCTS[roles[0]][0]
     meta = {"part": a.part, "plan": a.plan, "net": "studionet", "rpc": "https://studio.genlayer.com/api",
             "code": "contracts/liar_harness.py", "code_sha256": code_sha,
@@ -351,7 +368,8 @@ def main():
             "rotations": a.rotations, "workers": a.workers, "seed": a.seed, "base": a.base, "tasks_file": a.tasks_file or None,
             "batches": [{k: b[k] for k in ("id", "mode", "fault", "slug", "type", "trials")} for b in batches],
             "wave": a.wave, "stop_at": a.stop_at, "quorum": QUORUM, "send_gap_s": SEND_GAP,
-            "started": utc(), "validators_at_start": validators_snapshot(c0),
+            "started": min((r.get("sent_at") or "~") for r in rec.rows) if resumed else utc(), "invoked": utc(), "resumed": resumed,
+            "validators_at_start": validators_snapshot(c0),
             "pages_at_start": page_hashes([b["spec"] for b in {b["slug"]: b for b in batches}.values()])}
     from datetime import datetime, timezone
     stop_ts = datetime.strptime(a.stop_at, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp()
